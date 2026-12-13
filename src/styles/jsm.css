@@ -62,6 +62,8 @@ body {
 .slide .wrapper {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
+  height: max-content;
   animation: word-slider 10s infinite cubic-bezier(0.9, 0.01, 0.3, 0.99);
 }
 .slide .word {
@@ -69,6 +71,7 @@ body {
   align-items: center;
   gap: 0.25em;
   height: 1.15em;
+  flex-shrink: 0;
 }
 .slide .word .ico {
   display: grid;
@@ -85,10 +88,10 @@ body {
 }
 @keyframes word-slider {
   0%, 18% { transform: translateY(0); }
-  25%, 43% { transform: translateY(-20%); }
-  50%, 68% { transform: translateY(-40%); }
-  75%, 93% { transform: translateY(-60%); }
-  100% { transform: translateY(-80%); }
+  25%, 43% { transform: translateY(-1.15em); }
+  50%, 68% { transform: translateY(-2.3em); }
+  75%, 93% { transform: translateY(-3.45em); }
+  100% { transform: translateY(-4.6em); }
 }
 @media (prefers-reduced-motion: reduce) {
   .slide .wrapper { animation: none; }
@@ -220,4 +223,43 @@ body {
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-10px) rotate(4deg); }
+}
+
+.gradient-line-x {
+  background: linear-gradient(90deg, #62e0ff 0%, #52aeff 35%, #fd5c79 70%, #6d45ce 100%);
+}
+
+/* Slow drifting aurora behind the hero */
+.aurora {
+  position: absolute;
+  inset: -20%;
+  background:
+    conic-gradient(from 0deg at 30% 40%, #6d45ce55, transparent 25%, #fd5c7933 45%, transparent 60%, #52aeff44 80%, transparent),
+    conic-gradient(from 180deg at 70% 60%, #62e0ff33, transparent 30%, #6d45ce44 55%, transparent 75%);
+  filter: blur(80px);
+  animation: aurora 18s linear infinite;
+  opacity: 0.8;
+}
+@keyframes aurora {
+  to { transform: rotate(360deg) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora { animation: none; }
+}
+
+/* Headings: chars rise out of a mask */
+.split-mask { overflow: hidden; padding-bottom: 0.08em; }
+
+.draw-line path {
+  stroke-dasharray: var(--len, 1000);
+  stroke-dashoffset: var(--len, 1000);
+}
+
+.tilt-sheen {
+  background: radial-gradient(40% 50% at var(--sx, 50%) var(--sy, 50%), rgb(255 255 255 / 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.tilt:hover .tilt-sheen {
+  opacity: 1;
 }

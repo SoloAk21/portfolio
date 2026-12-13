@@ -38,6 +38,10 @@ export default function Experience() {
           ease: "none",
           scrollTrigger: { trigger: "[data-timeline]", start: "top center", end: "bottom center", scrub: true },
         });
+        gsap.fromTo("[data-comet]", { top: "0%" }, { top: "100%", ease: "none", scrollTrigger: { trigger: "[data-timeline]", start: "top center", end: "bottom center", scrub: true } });
+        gsap.utils.toArray("[data-exp-badge]", root.current).forEach((b) => {
+          gsap.fromTo(b, { scale: 0.6, opacity: 0.35, filter: "grayscale(1)" }, { scale: 1, opacity: 1, filter: "grayscale(0)", duration: 0.8, ease: "back.out(2.5)", scrollTrigger: { trigger: b, start: "top center", toggleActions: "play none none reverse" } });
+        });
         gsap.utils.toArray("[data-exp-text]", root.current).forEach((t) => {
           gsap.from(t, { opacity: 0, xPercent: 0, y: 30, duration: 1, ease: "power2.inOut", scrollTrigger: { trigger: t, start: "top 60%" } });
         });
@@ -55,6 +59,7 @@ export default function Experience() {
         <div data-timeline aria-hidden="true" className="absolute bottom-0 top-0 hidden w-px md:left-10 md:block xl:left-[calc(33.333%+5rem)]">
           <div className="gradient-line h-full w-full" />
           <div data-timeline-mask className="absolute inset-0 origin-bottom bg-black" />
+          <div data-comet className="absolute left-1/2 top-0 size-3 -translate-x-1/2 rounded-full bg-white shadow-[0_0_20px_6px_#62e0ff]" />
         </div>
         <ol className="relative z-10 space-y-12 xl:space-y-32">
           {EXPERIENCE.map((e) => (
@@ -72,7 +77,7 @@ export default function Experience() {
               <div className="xl:w-[calc(66.666%-2.5rem)]">
                 <div className="flex items-start">
                   <div data-exp-text className="relative z-20 flex gap-5 md:gap-10 xl:gap-20">
-                    <div className="hidden md:block">
+                    <div data-exp-badge className="hidden md:block">
                       <Badge e={e} size="size-20" />
                     </div>
                     <div>

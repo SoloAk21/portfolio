@@ -3,7 +3,7 @@ import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { TbBrandTelegram } from "react-icons/tb";
 import { gsap, useGSAP } from "../lib/gsap";
 import { SHOWCASE } from "../data/jsm";
-import { Cover } from "./ui";
+import { Cover, Tilt } from "./ui";
 
 function Links({ p }) {
   const items = [
@@ -53,6 +53,11 @@ export default function Showcase() {
             { y: 0, opacity: 1, duration: 1, delay: 0.3 * (i % 3), ease: "power2.out", scrollTrigger: { trigger: card, start: "top bottom-=100" } }
           );
         });
+        // covers unmask from the bottom, then drift inside their frame
+        gsap.utils.toArray("[data-reveal]", root.current).forEach((el) => {
+          gsap.fromTo(el, { clipPath: "inset(100% 0 0 0 round 0.75rem)" }, { clipPath: "inset(0% 0 0 0 round 0.75rem)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 85%" } });
+          gsap.fromTo(el.querySelector("[data-parallax]"), { yPercent: -10 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+        });
       });
       return () => mm.revert();
     },
@@ -65,9 +70,13 @@ export default function Showcase() {
       <h2 id="work-title" className="sr-only">Selected work</h2>
       <div className="flex flex-col gap-10 xl:flex-row">
         <article data-show className="flex flex-col gap-6 xl:w-[60%]">
-          <div className="h-[22rem] overflow-hidden rounded-xl md:h-[34rem]">
-            <Cover project={main} />
-          </div>
+          <Tilt data-cursor="View" className="h-[22rem] rounded-xl md:h-[34rem]">
+            <div data-reveal className="size-full overflow-hidden rounded-xl">
+              <div data-parallax className="h-[115%] w-full">
+                <Cover project={main} />
+              </div>
+            </div>
+          </Tilt>
           <div className="space-y-4">
             <h3 className="text-2xl font-bold md:text-3xl">
               {main.name}: a Telegram store for cards and design orders
@@ -81,9 +90,13 @@ export default function Showcase() {
         <div className="flex flex-col gap-10 md:flex-row xl:w-[40%] xl:flex-col">
           {side.map((p) => (
             <article key={p.id} data-show className="flex flex-1 flex-col gap-5">
-              <div className="h-56 overflow-hidden rounded-xl md:h-52 xl:h-[16rem]">
-                <Cover project={p} size="sm" />
-              </div>
+              <Tilt data-cursor="View" className="h-56 rounded-xl md:h-52 xl:h-[16rem]">
+                <div data-reveal className="size-full overflow-hidden rounded-xl">
+                  <div data-parallax className="h-[115%] w-full">
+                    <Cover project={p} size="sm" />
+                  </div>
+                </div>
+              </Tilt>
               <h3 className="text-xl font-semibold md:text-2xl">{p.name}</h3>
               <p className="line-clamp-3 text-white-50">{p.summary}</p>
               <Links p={p} />
@@ -94,7 +107,7 @@ export default function Showcase() {
 
       <div className="mt-16 grid gap-6 md:grid-cols-3">
         {more.map((p) => (
-          <article key={p.id} data-show className="flex flex-col gap-4 rounded-xl bg-surface p-6">
+          <Tilt key={p.id} max={6} data-show className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
             <div className="h-32 overflow-hidden rounded-lg">
               <Cover project={p} size="sm" />
             </div>
@@ -104,7 +117,7 @@ export default function Showcase() {
             <div className="mt-auto pt-2">
               <Links p={p} />
             </div>
-          </article>
+          </Tilt>
         ))}
       </div>
     </section>

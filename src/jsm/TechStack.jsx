@@ -13,7 +13,7 @@ function SkillCard({ s, gl }) {
   const visible = useInViewport(ref, "100px");
   const Icon = s.icon;
   return (
-    <li ref={ref} data-tech-card className="group relative overflow-hidden rounded-2xl border border-line bg-surface">
+    <li ref={ref} data-tech-card className="group relative transition-transform duration-500 hover:-translate-y-2 overflow-hidden rounded-2xl border border-line bg-surface">
       <span aria-hidden="true" className="absolute inset-0 origin-bottom scale-y-0 transition-transform duration-500 group-hover:scale-y-100" style={{ background: `linear-gradient(0deg, ${s.color}33, transparent)` }} />
       <div className="relative flex flex-col items-center p-6 md:p-8">
         <div className="size-40 md:size-48" aria-hidden="true">
@@ -52,6 +52,8 @@ export default function TechStack() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // the section opens like an iris as it scrolls in
+        gsap.fromTo(root.current, { clipPath: "circle(12% at 50% 50%)" }, { clipPath: "circle(110% at 50% 50%)", ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 25%", scrub: true } });
         gsap.fromTo(
           "[data-tech-card]",
           { y: 50, opacity: 0 },
