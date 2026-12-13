@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/bricolage-grotesque/standard.css";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/mona-sans";
 import "./styles/index.css";
+import "./styles/jsm.css";
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(

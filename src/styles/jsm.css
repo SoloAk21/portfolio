@@ -1,0 +1,223 @@
+/* ------------------------------------------------------------------
+   3D portfolio layout: black ground, Mona Sans, soft-blue type,
+   cards with a cursor-following glow.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0e0e10;
+  --surface-2: #101014;
+  --line: #1c1c21;
+  --ink: #ffffff;
+  --white-50: #d9ecff;
+  --muted: #839cb5;
+  --accent: #cd7c2e;
+  --accent-ink: #000;
+  --ember: #cd7c2e;
+  --danger: #ff6b6b;
+  --grain-opacity: 0;
+}
+
+@theme {
+  --font-mona: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-white-50: var(--white-50);
+  --color-surface-2: var(--surface-2);
+}
+
+body {
+  font-family: var(--font-mona);
+  background: #000;
+  color: #fff;
+}
+
+.padding-x {
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+.section-padding {
+  padding-block: 5rem;
+}
+@media (min-width: 768px) {
+  .section-padding {
+    padding-block: 7rem;
+  }
+}
+
+/* Hero headline with the sliding word */
+.hero-text {
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5.2vw, 3.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.slide {
+  position: relative;
+  display: inline-flex;
+  height: 1.15em;
+  overflow: hidden;
+  vertical-align: top;
+  margin-inline: 0.2em;
+}
+.slide .wrapper {
+  display: flex;
+  flex-direction: column;
+  animation: word-slider 10s infinite cubic-bezier(0.9, 0.01, 0.3, 0.99);
+}
+.slide .word {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  height: 1.15em;
+}
+.slide .word .ico {
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border-radius: 999px;
+  background: var(--white-50);
+  color: #000;
+}
+.slide .word .ico svg {
+  width: 0.55em;
+  height: 0.55em;
+}
+@keyframes word-slider {
+  0%, 18% { transform: translateY(0); }
+  25%, 43% { transform: translateY(-20%); }
+  50%, 68% { transform: translateY(-40%); }
+  75%, 93% { transform: translateY(-60%); }
+  100% { transform: translateY(-80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide .wrapper { animation: none; }
+}
+
+/* Call to action: a dot that grows into the whole button */
+.cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0 4.5rem 0 1.75rem;
+  border-radius: 0.9rem;
+  background: var(--surface-2);
+  color: var(--white-50);
+  font-weight: 600;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.4s ease;
+}
+.cta .dot {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--white-50);
+  z-index: -1;
+  transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1), height 0.5s cubic-bezier(0.65, 0, 0.35, 1), right 0.5s cubic-bezier(0.65, 0, 0.35, 1), border-radius 0.5s;
+}
+.cta .arrow {
+  position: absolute;
+  right: 1.6rem;
+  color: #000;
+  transition: right 0.5s cubic-bezier(0.65, 0, 0.35, 1), rotate 0.5s;
+}
+.cta:hover,
+.cta:focus-visible {
+  color: #000;
+}
+.cta:hover .dot,
+.cta:focus-visible .dot {
+  right: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.9rem;
+}
+.cta:hover .arrow,
+.cta:focus-visible .arrow {
+  rotate: -45deg;
+}
+
+/* Cards with a conic glow that follows the pointer */
+.glow-card {
+  position: relative;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 2rem;
+  overflow: hidden;
+}
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from calc(var(--start, 0) * 1deg), transparent 0deg, #ffd28a 30deg, #ff5fd2 60deg, #7b5cff 90deg, transparent 120deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.glow-card:hover::before {
+  opacity: 1;
+}
+
+.gradient-line {
+  background: linear-gradient(180deg, #62e0ff 0%, #52aeff 40%, #fd5c79 75%, #6d45ce 100%);
+}
+.gradient-edge-l {
+  background: linear-gradient(90deg, #000 20%, transparent);
+}
+.gradient-edge-r {
+  background: linear-gradient(270deg, #000 20%, transparent);
+}
+
+.marquee-x {
+  display: flex;
+  width: max-content;
+  animation: marquee-x 40s linear infinite;
+}
+.marquee-x:hover {
+  animation-play-state: paused;
+}
+@keyframes marquee-x {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-x { animation: none; flex-wrap: wrap; width: auto; }
+}
+
+.jsm-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  background: #1a1a1f;
+  border: 1px solid transparent;
+  padding: 0.95rem 1.1rem;
+  color: #fff;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.jsm-field::placeholder {
+  color: #7d828c;
+}
+.jsm-field:focus {
+  border-color: var(--white-50);
+}
+.jsm-field[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
