@@ -1,38 +1,27 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { t } from "../content/copy";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { TbBrandTelegram } from "react-icons/tb";
 import { gsap, useGSAP } from "../lib/gsap";
+import { useFinePointer } from "../lib/hooks";
 import { asset, PROJECTS } from "../data/site";
 import SectionMark from "../components/SectionMark";
 
-const isTodo = (p) => !p.image || !p.tags.length || !Object.values(p.links).some(Boolean);
-
 /** Generated cover in the project's hue, used until a real screenshot is added. */
-function Cover({ project, tone }) {
+function Cover({ project }) {
   const h = project.hue;
   if (project.image) {
-    return (
-      <img
-        src={asset(project.image)}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className={`absolute inset-0 size-full object-cover ${tone === "mute" ? "grayscale" : ""}`}
-      />
-    );
+    return <img src={asset(project.image)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />;
   }
-  const c1 = tone === "mute" ? `oklch(0.34 0.035 ${h})` : `oklch(0.62 0.13 ${h})`;
-  const c2 = tone === "mute" ? `oklch(0.23 0.02 ${h})` : `oklch(0.3 0.08 ${h})`;
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 flex items-end overflow-hidden p-6 md:p-10"
-      style={{ background: `radial-gradient(90% 120% at 85% 10%, ${c1}, ${c2} 70%)` }}
+      className="relative flex size-full items-end overflow-hidden p-5"
+      style={{ background: `radial-gradient(90% 120% at 85% 10%, oklch(0.66 0.13 ${h}), oklch(0.28 0.08 ${h}) 72%)` }}
     >
       <span
-        className="pointer-events-none select-none font-display text-[clamp(6rem,18vw,16rem)] font-bold leading-[0.8] tracking-[-0.06em]"
-        style={{ color: `oklch(0.95 0.03 ${h} / ${tone === "mute" ? 0.08 : 0.22})` }}
+        className="pointer-events-none select-none whitespace-nowrap font-display text-[7rem] font-bold leading-[0.78] tracking-[-0.06em]"
+        style={{ color: `oklch(0.96 0.03 ${h} / 0.3)` }}
       >
         {project.name.split(" ")[0]}
       </span>
@@ -40,10 +29,8 @@ function Cover({ project, tone }) {
   );
 }
 
-function ProjectLinks({ project, t }) {
+function ProjectLinks({ project }) {
   const { live, bot, code } = project.links;
-  const linkCls =
-    "inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink";
   const items = [
     live && { href: live, label: t("work.live"), icon: FiArrowUpRight },
     bot && { href: bot, label: t("work.bot"), icon: TbBrandTelegram },
@@ -54,10 +41,15 @@ function ProjectLinks({ project, t }) {
     return <span className="inline-flex min-h-11 items-center rounded-full border border-dashed border-line px-4 text-sm text-muted">{t("work.soon")}</span>;
   }
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-2 lg:justify-end">
       {items.map(({ href, label, icon: Icon }) => (
         <li key={href}>
-          <a href={href} target="_blank" rel="noreferrer" className={linkCls}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-bg/40 px-4 text-sm font-semibold text-ink backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
+          >
             {label}
             <Icon aria-hidden="true" />
             <span className="sr-only">({t("a11y.newTab")})</span>
@@ -68,132 +60,141 @@ function ProjectLinks({ project, t }) {
   );
 }
 
-function ProjectCard({ project, index, total }) {
-  const media = useRef(null);
-
-  // Colour follows the cursor through a soft circular mask.
-  const onMove = (e) => {
-    const el = media.current;
-    if (!el || e.pointerType !== "mouse") return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--x", `${e.clientX - r.left}px`);
-    el.style.setProperty("--y", `${e.clientY - r.top}px`);
-  };
-  const onEnter = (e) => e.pointerType === "mouse" && gsap.to(media.current, { "--r": "38%", duration: 0.7, ease: "expo.out" });
-  const onLeave = () => gsap.to(media.current, { "--r": "0%", duration: 0.7, ease: "expo.out" });
-
+function Row({ project, index, onEnter }) {
   return (
-    <article
-      data-card
-      aria-labelledby={`p-${project.id}`}
-      className="group relative flex w-full shrink-0 flex-col gap-6 lg:h-[min(42rem,calc(100svh-21rem))] lg:w-[min(64rem,72vw)] lg:flex-row lg:gap-10"
+    <li
+      data-row
+      onPointerEnter={(e) => e.pointerType === "mouse" && onEnter(index)}
+      className="group relative border-t border-line last:border-b"
     >
-      <div
-        ref={media}
-        data-cursor
-        onPointerMove={onMove}
-        onPointerEnter={onEnter}
-        onPointerLeave={onLeave}
-        className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-surface lg:aspect-auto lg:h-full lg:flex-[1.35]"
-        style={{ "--x": "50%", "--y": "50%", "--r": "0%" }}
-      >
-        <div className="absolute inset-0 hidden [@media(hover:hover)]:block">
-          <Cover project={project} tone="mute" />
-        </div>
-        <div
-          className="spot-mask absolute inset-0"
-        >
-          <Cover project={project} tone="full" />
-        </div>
-        {import.meta.env.DEV && isTodo(project) && (
-          <span className="absolute right-4 top-4 rounded-full bg-ember px-3 py-1 text-xs font-bold text-bg">TODO: real data</span>
-        )}
-      </div>
+      {/* fill that rises from the baseline on hover */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 origin-bottom scale-y-0 bg-surface/70 transition-transform duration-700 ease-out-expo group-hover:scale-y-100"
+      />
+      <article aria-labelledby={`p-${project.id}`} className="shell relative grid gap-5 py-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-10">
+        <p className="font-display text-sm font-semibold tabular-nums text-accent lg:col-span-1">
+          {String(index + 1).padStart(2, "0")}
+          {project.year && <span className="ml-3 font-sans font-normal text-muted lg:ml-0 lg:mt-1 lg:block">{project.year}</span>}
+        </p>
 
-      <div className="flex flex-col justify-between gap-6 lg:flex-1 lg:py-2">
-        <div>
-          <p className="font-display text-sm font-semibold tabular-nums text-accent">
-            {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-            {project.year && <span className="ml-3 font-sans font-normal text-muted">{project.year}</span>}
-          </p>
-          <h3 id={`p-${project.id}`} translate="no" className="display-md mt-4 text-ink">
+        <div className="overflow-hidden pb-[0.06em] lg:col-span-5">
+          <h3
+            id={`p-${project.id}`}
+            translate="no"
+            data-row-name
+            className="font-display text-[clamp(2.4rem,5.4vw,5.75rem)] font-bold leading-[0.95] tracking-[-0.045em] text-ink transition-[translate,color] duration-700 ease-out-expo group-hover:translate-x-4 group-hover:text-accent"
+          >
             {project.name}
           </h3>
-          <p className="mt-5 max-w-[42ch] text-muted">{project.summary}</p>
+        </div>
+
+        <div className="aspect-[16/9] overflow-hidden rounded-2xl lg:hidden">
+          <Cover project={project} />
+        </div>
+
+        <div className="lg:col-span-4">
+          <p className="max-w-[46ch] text-muted">{project.summary}</p>
           {project.tags.length > 0 && (
-            <ul translate="no" className="mt-6 flex flex-wrap gap-2 text-sm text-ink" aria-label="Tech stack">
-              {project.tags.map((tag) => (
-                <li key={tag} className="rounded-full bg-surface px-3 py-1">
+            <ul translate="no" className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink" aria-label="Tech stack">
+              {project.tags.map((tag, k) => (
+                <li key={tag}>
+                  {k > 0 && <span aria-hidden="true" className="mr-3 text-accent">/</span>}
                   {tag}
                 </li>
               ))}
             </ul>
           )}
         </div>
-        <ProjectLinks project={project} t={t} />
-      </div>
-    </article>
+
+        <div className="lg:col-span-2">
+          <ProjectLinks project={project} />
+        </div>
+      </article>
+    </li>
   );
 }
 
 export default function Work() {
   const root = useRef(null);
-  const track = useRef(null);
+  const preview = useRef(null);
+  const fine = useFinePointer();
+  const [active, setActive] = useState(-1);
 
-  // Desktop: pin the section and travel sideways through the work.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        const distance = () => track.current.scrollWidth - window.innerWidth;
-        gsap.to(track.current, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-pin]",
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray("[data-row]", root.current).forEach((row) => {
+          gsap.from(row.querySelector("[data-row-name]"), {
+            yPercent: 105,
+            duration: 1.2,
+            ease: "expo.out",
+            scrollTrigger: { trigger: row, start: "top 88%" },
+          });
         });
-        gsap.to("[data-hint-bar]", {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: { trigger: "[data-pin]", start: "top top", end: () => `+=${distance()}`, scrub: true },
-        });
+      });
+
+      // The floating preview trails the cursor and leans into its motion.
+      mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        const el = preview.current;
+        const xTo = gsap.quickTo(el, "x", { duration: 0.7, ease: "power3" });
+        const yTo = gsap.quickTo(el, "y", { duration: 0.7, ease: "power3" });
+        const rTo = gsap.quickTo(el, "rotation", { duration: 0.9, ease: "power3" });
+        let last = 0;
+        const move = (e) => {
+          xTo(e.clientX);
+          yTo(e.clientY);
+          rTo(gsap.utils.clamp(-12, 12, (e.clientX - last) * 0.5));
+          last = e.clientX;
+        };
+        window.addEventListener("pointermove", move, { passive: true });
+        return () => window.removeEventListener("pointermove", move);
       });
       return () => mm.revert();
     },
-    { scope: root, revertOnUpdate: true }
+    { scope: root }
   );
 
-  return (
-    <section id="work" ref={root} aria-labelledby="work-title" className="relative py-28 lg:py-0">
-      <div data-pin className="lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden lg:pt-20">
-        <div className="shell mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-10">
-          <div>
-            <SectionMark n={3}>{t("work.mark")}</SectionMark>
-            <h2 id="work-title" className="display-lg mt-6 text-ink">
-              {t("work.title")}
-            </h2>
-          </div>
-          <div aria-hidden="true" className="hidden items-center gap-4 text-sm text-muted lg:flex">
-            {t("work.hint")}
-            <span className="relative block h-px w-32 bg-line">
-              <span data-hint-bar className="absolute inset-0 origin-left scale-x-0 bg-accent" />
-            </span>
-          </div>
-        </div>
+  const show = active >= 0 && fine;
 
+  return (
+    <section id="work" ref={root} aria-labelledby="work-title" className="relative py-28 md:py-44">
+      <div className="shell mb-14 flex flex-wrap items-end justify-between gap-6 md:mb-20">
+        <div>
+          <SectionMark n={3}>{t("work.mark")}</SectionMark>
+          <h2 id="work-title" className="display-lg mt-6 text-ink">
+            {t("work.title")}
+            <sup className="ml-2 align-super font-sans text-[0.25em] font-semibold tracking-normal text-accent">
+              ({String(PROJECTS.length).padStart(2, "0")})
+            </sup>
+          </h2>
+        </div>
+        <p className="max-w-[34ch] text-muted">{t("work.intro")}</p>
+      </div>
+
+      <ol onPointerLeave={() => setActive(-1)}>
+        {PROJECTS.map((p, i) => (
+          <Row key={p.id} project={p} index={i} onEnter={setActive} />
+        ))}
+      </ol>
+
+      {/* Cursor-following preview, desktop only */}
+      <div ref={preview} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-30 hidden [@media(hover:hover)]:block">
         <div
-          ref={track}
-          className="shell flex flex-col gap-20 lg:w-max lg:max-w-none lg:flex-row lg:gap-16 lg:pr-[14vw]"
+          className="-ml-[10rem] -mt-[7rem] h-[14rem] w-[20rem] overflow-hidden rounded-2xl shadow-2xl transition-[scale,opacity] duration-500 ease-out-expo"
+          style={{ scale: show ? 1 : 0.5, opacity: show ? 1 : 0 }}
         >
-          {PROJECTS.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} total={PROJECTS.length} />
-          ))}
+          <div
+            className="flex h-full flex-col transition-transform duration-700 ease-out-expo"
+            style={{ transform: `translateY(-${Math.max(0, active) * 14}rem)` }}
+          >
+            {PROJECTS.map((p) => (
+              <div key={p.id} className="h-[14rem] shrink-0">
+                <Cover project={p} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

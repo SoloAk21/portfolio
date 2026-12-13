@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { t } from "../content/copy";
-import { FiArrowUpRight, FiCheck, FiLoader } from "react-icons/fi";
+import { FiArrowUpRight, FiCheck, FiCopy, FiLoader } from "react-icons/fi";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { CONTACT_LINKS, EMAIL } from "../data/site";
 import SectionMark from "../components/SectionMark";
@@ -42,6 +42,16 @@ export default function Contact() {
   const [values, setValues] = useState({ name: "", email: "", phone: "", message: "" });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | sent | failed | unconfigured
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
 
   useGSAP(
     () => {
@@ -119,6 +129,19 @@ export default function Contact() {
         >
           {t("contact.title")}
         </h2>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-14">
+          <a
+            href={`mailto:${EMAIL}`}
+            className="roll break-all font-display text-[clamp(1.35rem,3.6vw,3.25rem)] font-semibold tracking-[-0.03em] text-ink"
+          >
+            <span data-text={EMAIL}>{EMAIL}</span>
+          </a>
+          <button type="button" onClick={copy} className="btn btn-ghost !min-h-11 text-sm">
+            {copied ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+            <span aria-live="polite">{copied ? t("contact.copied") : t("contact.copy")}</span>
+          </button>
+        </div>
 
         <div className="mt-16 grid gap-16 md:mt-24 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">

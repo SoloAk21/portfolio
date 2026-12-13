@@ -55,3 +55,22 @@ export function deviceTier() {
   if (cores <= 4 || mem <= 2 || navigator.connection?.saveData) return "low";
   return small ? "mid" : "high";
 }
+
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * How the particle art is drawn: "3d" (the page-wide WebGL field) on capable
+ * desktops, "2d" (a canvas cross in the hero) on phones and low-power devices,
+ * "static" (an SVG) for reduced motion.
+ */
+export function useArtMode(reduced) {
+  const [base] = useState(() => (hasWebGL() && deviceTier() === "high" ? "3d" : "2d"));
+  return reduced ? "static" : base;
+}

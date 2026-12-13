@@ -23,6 +23,8 @@ export const COPY = {
   hero: {
     name: "Solomon Asefa",
     role: "Full Stack Developer",
+    roles: ["Full stack developer", "Graphic designer", "Bot builder"],
+    kicker: "Independent developer building web apps, Telegram bots and brand sites for businesses in Ethiopia.",
     location: "Addis Ababa, Ethiopia",
     intro: "I design and build web apps end to end, from the database schema to the last pixel on screen.",
     hire: "Hire me",
@@ -58,7 +60,7 @@ export const COPY = {
   work: {
     mark: "Selected work",
     title: "Things I’ve built",
-    hint: "Keep scrolling",
+    intro: "Bots, web apps and brand sites for real businesses. Hover a row for a preview.",
     live: "Live site",
     code: "Source code",
     bot: "Telegram bot",
@@ -89,6 +91,8 @@ export const COPY = {
       message: "Write a short message",
     },
     direct: "Or reach me directly",
+    copy: "Copy email",
+    copied: "Copied",
   },
   footer: {
     top: "Back to top",

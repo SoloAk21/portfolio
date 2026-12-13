@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "../lib/gsap";
 import { t } from "../content/copy";
 import { FiPause, FiPlay } from "react-icons/fi";
 import { STACK } from "../data/site";
@@ -44,8 +45,34 @@ function Row({ items, reverse, duration }) {
 export default function Stack() {
   const groups = Object.keys(STACK);
   const [paused, setPaused] = useState(false);
+  const root = useRef(null);
+
+  // Scroll speed leans the rows, so the type feels the push of the page.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rows = gsap.utils.toArray("[data-lean]", root.current);
+        const skew = rows.map((r) => gsap.quickTo(r, "skewX", { duration: 0.6, ease: "power3" }));
+        const st = ScrollTrigger.create({
+          trigger: root.current,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => {
+            const v = gsap.utils.clamp(-14, 14, self.getVelocity() / -180);
+            skew.forEach((to, i) => to(i % 2 ? -v : v));
+          },
+          onLeave: () => skew.forEach((to) => to(0)),
+          onLeaveBack: () => skew.forEach((to) => to(0)),
+        });
+        return () => st.kill();
+      });
+      return () => mm.revert();
+    },
+    { scope: root }
+  );
   return (
-    <section id="stack" data-paused={paused} aria-labelledby="stack-title" className="relative overflow-hidden border-y border-line py-28 md:py-40">
+    <section ref={root} id="stack" data-paused={paused} aria-labelledby="stack-title" className="relative overflow-hidden border-y border-line py-28 md:py-40">
       <div className="shell mb-14 flex flex-wrap items-end justify-between gap-6 md:mb-20">
         <div>
           <SectionMark n={2}>{t("stack.mark")}</SectionMark>
@@ -79,7 +106,7 @@ export default function Stack() {
                 </li>
               ))}
             </ul>
-            <div aria-hidden="true">
+            <div aria-hidden="true" data-lean>
               <Row items={STACK[g]} reverse={i % 2 === 1} duration={28 + STACK[g].length * 3} />
             </div>
           </div>
