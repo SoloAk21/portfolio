@@ -1,150 +1,219 @@
-import React, { useState, useEffect } from "react";
-import emailjs from "emailjs-com";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { FiArrowUpRight, FiCheck, FiLoader } from "react-icons/fi";
+import { gsap, SplitText, useGSAP } from "../lib/gsap";
+import { CONTACT_LINKS, EMAIL } from "../data/site";
+import SectionMark from "../components/SectionMark";
+import Magnetic from "../components/Magnetic";
 
-const Contact = () => {
-  const { t, i18n } = useTranslation();
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const env = import.meta.env;
+const SERVICE_ID = env.VITE_EMAILJS_SERVICE_ID;
+const TEMPLATE_ID = env.VITE_EMAILJS_TEMPLATE_ID;
+// VITE_EMAILJS_USER_ID is the old name of the public key; still read so existing deploys keep working.
+const PUBLIC_KEY = env.VITE_EMAILJS_PUBLIC_KEY || env.VITE_EMAILJS_USER_ID;
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
-  const [errors, setErrors] = useState({});
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  // Clear success and error messages after a few seconds
-  useEffect(() => {
-    if (successMessage || errorMessage) {
-      const timer = setTimeout(() => {
-        setSuccessMessage("");
-        setErrorMessage("");
-      }, 5000); // 5 seconds
-      return () => clearTimeout(timer);
-    }
-  }, [successMessage, errorMessage]);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-    // Clear the error for the field being typed in
-    setErrors({ ...errors, [name]: "" });
-  };
-
-  const validateForm = () => {
-    const newErrors = {};
-    if (!formData.name) newErrors.name = t("nameRequired");
-    if (!formData.email) {
-      newErrors.email = t("emailRequired");
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = t("emailInvalid");
-    }
-    if (!formData.message) newErrors.message = t("messageRequired");
-    return newErrors;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const newErrors = validateForm();
-    setErrors(newErrors);
-
-    if (Object.keys(newErrors).length === 0) {
-      setLoading(true);
-      emailjs
-        .send(
-          import.meta.env.VITE_EMAILJS_SERVICE_ID,
-          import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-          formData,
-          import.meta.env.VITE_EMAILJS_USER_ID
-        )
-        .then(
-          (response) => {
-            console.log("SUCCESS!", response.status, response.text);
-            setSuccessMessage(t("messageSent"));
-            setFormData({ name: "", email: "", phone: "", message: "" });
-          },
-          (error) => {
-            console.log("FAILED...", error);
-            setErrorMessage(t("messageFailed"));
-          }
-        )
-        .finally(() => {
-          setLoading(false);
-        });
-    }
-  };
-
+function Field({ name, label, error, as = "input", ...props }) {
+  const id = useId();
+  const Tag = as;
   return (
-    <div className="contact-container">
-      <div className="contact-title">{t("contactUs")}</div>
-      <div className="contact-desc">{t("contactDesc")}</div>
-
-      <form onSubmit={handleSubmit} className="contact-form">
-        <div className="h-full flex flex-col">
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleInputChange}
-            placeholder={t("yourName")}
-            className="contact-input"
-          />
-          {errors.name && <p className="error">{errors.name}</p>}
-        </div>
-        <div className="h-full flex flex-col">
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder={t("yourEmail")}
-            className="contact-input h-11"
-          />
-          {errors.email && <p className="error">{errors.email}</p>}
-        </div>
-        <div className="h-full flex flex-col">
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleInputChange}
-            placeholder={t("yourPhone")}
-            className="contact-input h-11"
-          />
-        </div>
-        <div className="h-full flex flex-col">
-          <textarea
-            name="message"
-            value={formData.message}
-            onChange={handleInputChange}
-            placeholder={t("yourMessage")}
-            className="contact-input"
-            rows="4"
-          ></textarea>
-          {errors.message && <p className="error">{errors.message}</p>}
-        </div>
-        <div className="flex justify-end">
-          <button type="submit" className="contact-button" disabled={loading}>
-            {loading ? (
-              <span className="flex gap-2">
-                <AiOutlineLoading3Quarters className="animate-spin" />{" "}
-                {t("sendMessage")}
-              </span>
-            ) : (
-              t("sendMessage")
-            )}
-          </button>
-        </div>
-      </form>
-
-      {successMessage && <p className="success fade-in">{successMessage}</p>}
-      {errorMessage && <p className="error fade-in">{errorMessage}</p>}
+    <div className="flex flex-col">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
+        {label}
+      </label>
+      <Tag
+        id={id}
+        name={name}
+        className="field"
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? `${id}-err` : undefined}
+        {...props}
+      />
+      <p id={`${id}-err`} role={error ? "alert" : undefined} className="mt-2 min-h-5 text-sm text-danger">
+        {error}
+      </p>
     </div>
   );
-};
+}
 
-export default Contact;
+export default function Contact() {
+  const { t, i18n } = useTranslation();
+  const root = useRef(null);
+  const form = useRef(null);
+  const [values, setValues] = useState({ name: "", email: "", phone: "", message: "" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | failed | unconfigured
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const split = SplitText.create("[data-contact-title]", { type: "lines,words", mask: "lines" });
+        gsap.from(split.words, {
+          yPercent: 110,
+          stagger: 0.06,
+          duration: 1.3,
+          scrollTrigger: { trigger: "[data-contact-title]", start: "top 85%" },
+        });
+        gsap.fromTo(
+          "[data-contact-title]",
+          { xPercent: 4 },
+          { xPercent: -4, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } }
+        );
+        return () => split.revert();
+      });
+      return () => mm.revert();
+    },
+    { scope: root, dependencies: [i18n.language], revertOnUpdate: true }
+  );
+
+  const validate = (v) => {
+    const e = {};
+    if (!v.name.trim()) e.name = t("contact.errors.name");
+    if (!v.email.trim()) e.email = t("contact.errors.email");
+    else if (!EMAIL_RE.test(v.email.trim())) e.email = t("contact.errors.emailInvalid");
+    if (!v.message.trim()) e.message = t("contact.errors.message");
+    return e;
+  };
+
+  const onChange = (e) => {
+    const { name, value } = e.target;
+    setValues((v) => ({ ...v, [name]: value }));
+    if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
+    if (status === "failed" || status === "sent") setStatus("idle");
+  };
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      form.current?.querySelector(`[name="${first}"]`)?.focus();
+      return;
+    }
+    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
+      setStatus("unconfigured");
+      return;
+    }
+    setStatus("sending");
+    try {
+      const { default: emailjs } = await import("@emailjs/browser");
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, values, { publicKey: PUBLIC_KEY });
+      setStatus("sent");
+      setValues({ name: "", email: "", phone: "", message: "" });
+    } catch {
+      setStatus("failed");
+    }
+  };
+
+  const sending = status === "sending";
+
+  return (
+    <section id="contact" ref={root} aria-labelledby="contact-title" className="relative overflow-hidden py-28 md:py-44">
+      <div className="shell">
+        <SectionMark n={4}>{t("contact.mark")}</SectionMark>
+        <h2
+          id="contact-title"
+          data-contact-title
+          key={i18n.language}
+          className="display-xl mt-8 max-w-[11ch] text-ink"
+        >
+          {t("contact.title")}
+        </h2>
+
+        <div className="mt-16 grid gap-16 md:mt-24 md:grid-cols-12 md:gap-10">
+          <div className="md:col-span-4">
+            <p className="max-w-[32ch] text-lg text-muted">{t("contact.intro")}</p>
+            <h3 className="mt-12 text-sm font-semibold text-ink">{t("contact.direct")}</h3>
+            <ul className="mt-4 divide-y divide-line border-y border-line">
+              {CONTACT_LINKS.map(({ id, label, handle, icon: Icon, href }) => (
+                <li key={id}>
+                  <a
+                    href={href}
+                    target={id === "email" ? undefined : "_blank"}
+                    rel="noreferrer"
+                    className="group flex items-center gap-4 py-4 text-ink"
+                  >
+                    <Icon aria-hidden="true" className="size-5 text-accent" />
+                    <span className="flex-1">
+                      <span className="block text-sm text-muted">{label}</span>
+                      <span className="break-all">{handle}</span>
+                    </span>
+                    <FiArrowUpRight
+                      aria-hidden="true"
+                      className="size-5 transition-transform duration-500 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <form ref={form} noValidate onSubmit={onSubmit} className="grid gap-6 md:col-span-7 md:col-start-6 md:grid-cols-2 md:gap-x-10">
+            <Field name="name" label={t("contact.name")} placeholder={t("contact.namePh")} autoComplete="name" value={values.name} onChange={onChange} error={errors.name} />
+            <Field
+              name="email"
+              type="email"
+              label={t("contact.email")}
+              placeholder={t("contact.emailPh")}
+              autoComplete="email"
+              spellCheck={false}
+              value={values.email}
+              onChange={onChange}
+              error={errors.email}
+            />
+            <div className="md:col-span-2">
+              <Field name="phone" type="tel" label={t("contact.phone")} placeholder={t("contact.phonePh")} autoComplete="tel" value={values.phone} onChange={onChange} />
+            </div>
+            <div className="md:col-span-2">
+              <Field
+                as="textarea"
+                name="message"
+                rows={4}
+                label={t("contact.message")}
+                placeholder={t("contact.messagePh")}
+                value={values.message}
+                onChange={onChange}
+                error={errors.message}
+                className="field resize-y"
+              />
+            </div>
+
+            <div className="flex flex-col items-start gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
+              <p aria-live="polite" className={`max-w-[40ch] text-sm ${status === "sent" ? "text-accent" : "text-danger"}`}>
+                {status === "sent" && (
+                  <span className="inline-flex items-center gap-2">
+                    <FiCheck aria-hidden="true" /> {t("contact.sent")}
+                  </span>
+                )}
+                {status === "failed" && (
+                  <>
+                    {t("contact.failed")}{" "}
+                    <a className="link-underline text-ink" href={`mailto:${EMAIL}`}>
+                      {EMAIL}
+                    </a>
+                  </>
+                )}
+                {status === "unconfigured" && (
+                  <>
+                    {t("contact.notConfigured")}{" "}
+                    <a className="link-underline text-ink" href={`mailto:${EMAIL}`}>
+                      {EMAIL}
+                    </a>
+                  </>
+                )}
+              </p>
+              <Magnetic>
+                <button type="submit" disabled={sending} className="btn btn-primary">
+                  {sending && <FiLoader aria-hidden="true" className="animate-spin" />}
+                  {sending ? t("contact.sending") : t("contact.send")}
+                </button>
+              </Magnetic>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+}

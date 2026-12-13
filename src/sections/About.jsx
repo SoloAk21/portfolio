@@ -1,72 +1,130 @@
-import React from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ABOUT_DATA } from "../constants/constants";
-import { MdOutlineFileDownload } from "react-icons/md";
-import { downloadAndOpenFile } from "../utils/fileUtils";
+import { gsap, SplitText, useGSAP } from "../lib/gsap";
+import { useApp } from "../lib/app-context";
+import { useFinePointer, useInViewport, useNearViewport } from "../lib/hooks";
+import { asset, STATS } from "../data/site";
+import SectionMark from "../components/SectionMark";
 
-const About = () => {
+const PhotoScene = lazy(() => import("../three/PhotoScene"));
+
+export default function About() {
   const { t, i18n } = useTranslation();
-  const currentLanguage = i18n.language; // Retrieve current language for translations
+  const { reduced } = useApp();
+  const fine = useFinePointer();
+  const root = useRef(null);
+  const photo = useRef(null);
+  const near = useNearViewport(photo, "300px");
+  const visible = useInViewport(photo, "100px");
+  const [glReady, setGlReady] = useState(false);
+  const onReady = useCallback(() => setGlReady(true), []);
+  const useGL = fine && !reduced && near;
 
-  // Function to handle resume download and open
-  const handleDownloadAndOpen = () => {
-    const fileUrl = "assets/images/soloak-resume.png";
-    const fileName = "soloak-resume.png";
-    downloadAndOpenFile(fileUrl, fileName, true);
-  };
-  return (
-    <div className="tools-container">
-      <div className="tools-title">{t(ABOUT_DATA.title[currentLanguage])}</div>
-      <div className="tools-desc">
-        {t(ABOUT_DATA.description[currentLanguage])}
-      </div>
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Words light up as you read down the paragraph.
+        const split = SplitText.create("[data-reveal]", { type: "words" });
+        gsap.fromTo(
+          split.words,
+          { opacity: 0.16 },
+          {
+            opacity: 1,
+            ease: "none",
+            stagger: 0.1,
+            scrollTrigger: { trigger: "[data-reveal]", start: "top 80%", end: "bottom 45%", scrub: true },
+          }
+        );
+        gsap.from("[data-photo]", {
+          clipPath: "inset(18% 12% 18% 12% round 2rem)",
+          scale: 1.08,
+          duration: 1.6,
+          scrollTrigger: { trigger: "[data-photo]", start: "top 85%" },
+        });
+        return () => split.revert();
+      });
 
-      <div className="flex flex-col md:flex-row items-center justify-center md:gap-8">
-        {/* Profile Image and Shape Container */}
-        <div className="relative flex-1 flex items-center justify-center max-w-[400px] max-h-[618px]">
-          {/* Shape - Half Circle */}
-          <div className="absolute bottom-0 left-1/2 w-[400px] h-[480px] bg-[#5f5f5f] opacity-5 transform -translate-x-1/2 rounded-tl-full rounded-tr-full z-0" />
-
-          {/* Profile Image */}
-          <img
-            src="assets/images/profile.png"
-            alt="Profile"
-            className="w-[400px] h-[618px] object-cover object-top z-10 opacity-50 grayscale"
-          />
-        </div>
-
-        {/* Text Content */}
-        <div className="relative flex-1 text-center mt-4 md:mt-0">
-          {ABOUT_DATA.sections.map((section, index) => (
-            <div key={index} className="about-info">
-              <div className="about-title">
-                {t(section.title[currentLanguage])}
-              </div>
-              <div className="about-desc">
-                {t(section.description[currentLanguage])}
-              </div>
-            </div>
-          ))}
-
-          {/* Additional Info Section */}
-          <div className="about-title">
-            {t(ABOUT_DATA.additionalInfo.title[currentLanguage])}
-          </div>
-          <div className="about-desc">
-            {t(ABOUT_DATA.additionalInfo.description[currentLanguage])}
-          </div>
-          <div className="flex justify-center">
-            <button
-              className="btn-outlined flex gap-1 justify-center items-center"
-              onClick={handleDownloadAndOpen}
-            >
-              {t("resume")} <MdOutlineFileDownload />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+      // Count up the real numbers once.
+      root.current.querySelectorAll("[data-count]").forEach((el) => {
+        const end = Number(el.dataset.count);
+        if (reduced) {
+          el.textContent = end;
+          return;
+        }
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: end,
+          duration: 1.8,
+          ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          onUpdate: () => (el.textContent = Math.round(obj.v)),
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root, dependencies: [i18n.language, reduced], revertOnUpdate: true }
   );
-};
 
-export default About;
+  return (
+    <section id="about" ref={root} aria-labelledby="about-title" className="relative py-28 md:py-44">
+      <div className="shell grid gap-14 md:grid-cols-12 md:gap-10">
+        <div className="md:col-span-12">
+          <SectionMark n={1}>
+            <span id="about-title">{t("about.mark")}</span>
+          </SectionMark>
+        </div>
+
+        <div className="md:col-span-7 lg:col-span-8">
+          <p data-reveal key={`lead-${i18n.language}`} className="display-md max-w-[24ch] text-ink lg:max-w-[28ch]">
+            {t("about.lead")}
+          </p>
+          <p className="mt-10 max-w-[52ch] text-lg text-muted">{t("about.body")}</p>
+
+          <dl className="mt-16 grid grid-cols-3 gap-4 border-t border-line pt-8 md:max-w-xl">
+            {STATS.map((s) => (
+              <div key={s.id} className="flex flex-col-reverse">
+                <dt className="mt-3 text-sm text-muted">{t(`about.stats.${s.id}`)}</dt>
+                <dd className="font-display text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none tracking-[-0.04em] text-ink">
+                  <span data-count={s.value}>{s.value}</span>
+                  <span className="text-accent">{s.suffix}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <figure className="md:col-span-5 lg:col-span-4">
+          <div
+            ref={photo}
+            data-photo
+            data-cursor
+            className="relative aspect-[455/640] overflow-hidden rounded-[2rem] bg-surface"
+            style={{
+              backgroundImage:
+                "radial-gradient(120% 70% at 50% 100%, color-mix(in oklch, var(--accent) 28%, transparent), transparent 70%)",
+            }}
+          >
+            <picture>
+              <source srcSet={asset("assets/images/portrait.avif")} type="image/avif" />
+              <img
+                src={asset("assets/images/portrait.webp")}
+                alt={t("about.photoAlt")}
+                width="455"
+                height="640"
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 size-full object-cover object-top transition-opacity duration-500 ${glReady ? "opacity-0" : ""}`}
+              />
+            </picture>
+            {useGL && (
+              <Suspense fallback={null}>
+                <PhotoScene src={asset("assets/images/portrait.webp")} hostRef={photo} active={visible} onReady={onReady} />
+              </Suspense>
+            )}
+          </div>
+        </figure>
+      </div>
+    </section>
+  );
+}

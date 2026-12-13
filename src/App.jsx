@@ -1,52 +1,32 @@
-// App.js
-import React, { useState, useEffect } from "react";
+import { AppProvider } from "./lib/app-context";
+import Preloader from "./components/Preloader";
+import Cursor from "./components/Cursor";
+import ScrollProgress from "./components/ScrollProgress";
 import Header from "./sections/Header";
-import HeroSection from "./sections/HeroSection";
+import Hero from "./sections/Hero";
 import About from "./sections/About";
-import Tools from "./sections/Tools";
-import Projects from "./sections/Projects";
+import Stack from "./sections/Stack";
+import Work from "./sections/Work";
 import Contact from "./sections/Contact";
 import Footer from "./sections/Footer";
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(true);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  }, [darkMode]);
-
   return (
-    <div
-      className={`min-h-screen transition-colors duration-500 ease-in-out bg-rotated ${
-        darkMode
-          ? "bg-[#111827] m-auto text-[#959595]"
-          : "bg-gray-200 text-gray-900"
-      }`}
-    >
-      <div className="mt-20">
-        {" "}
-        <Header darkMode={darkMode} setDarkMode={setDarkMode} />
-      </div>
-      <div className="max-w-7xl m-auto">
-        <main className="pt-14">
-          <section id="home">
-            <HeroSection />
-          </section>
-          <section id="about">
-            <About />
-          </section>
-          <section id="tools">
-            <Tools />
-          </section>
-          <section id="projects">
-            <Projects />
-          </section>
-          <section id="contact">
-            <Contact />
-          </section>
+    <AppProvider>
+      <div className="grain min-h-screen">
+        <Preloader />
+        <ScrollProgress />
+        <Cursor />
+        <Header />
+        <main id="main">
+          <Hero />
+          <About />
+          <Stack />
+          <Work />
+          <Contact />
         </main>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </AppProvider>
   );
 }

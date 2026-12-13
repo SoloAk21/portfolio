@@ -1,27 +1,60 @@
-<!DOCTYPE html>
-<html lang="en" class="scrollbar-none">
+<!doctype html>
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/soloak.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SoloAk Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Solomon Asefa, Full Stack Developer in Addis Ababa</title>
+    <meta
+      name="description"
+      content="Solomon Asefa is a full stack developer and graphic designer in Addis Ababa, Ethiopia, building web apps with React, Node.js, Express and MongoDB."
+    />
+    <meta name="author" content="Solomon Asefa" />
+    <meta name="theme-color" content="#17120e" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="%SITE_URL%" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz@0,14..32;1,14..32&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
-    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SoloAk" />
+    <meta property="og:title" content="Solomon Asefa, Full Stack Developer in Addis Ababa" />
+    <meta property="og:description" content="Web apps built end to end with React, Node.js, Express and MongoDB." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="am_ET" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Solomon Asefa",
+        "alternateName": "SoloAk",
+        "jobTitle": "Full Stack Developer",
+        "address": { "@type": "PostalAddress", "addressLocality": "Addis Ababa", "addressCountry": "ET" },
+        "url": "%SITE_URL%",
+        "sameAs": ["https://github.com/SoloAk21", "https://linkedin.com/in/soloak", "https://t.me/SoloAk21"]
+      }
+    </script>
+
+    <!-- Apply the saved theme and language before first paint (no flash). -->
+    <script>
+      try {
+        var th = localStorage.getItem("soloak-theme");
+        if (th === "light" || th === "dark") document.documentElement.dataset.theme = th;
+        var lg = localStorage.getItem("soloak-lang");
+        if (lg === "am" || lg === "en") document.documentElement.lang = lg;
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <noscript>
+      <p style="padding: 2rem; font-family: system-ui">
+        Solomon Asefa, full stack developer in Addis Ababa. Email: soloasefa6603@gmail.com
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
