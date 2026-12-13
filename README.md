@@ -1,71 +1,62 @@
-# Portfolio Website
+# SoloAk: portfolio of Solomon Asefa
 
-Welcome to this simple portfolio website! This project showcases sample skills, projects, and experiences in web development. Built using React and Vite, it features a modern(minimalistic), responsive design that adapts to both desktop and mobile devices.
+Personal site of Solomon Asefa, full stack developer and graphic designer in Addis Ababa, Ethiopia. English and Amharic, dark and light themes.
 
+The 2026 redesign is called **"Developer from Addis"**: a dark, editorial page on a roasted-coffee ground, with an Ethiopian processional cross woven from particles as the one signature moment.
 
-## 🔗 Figma Design
+## Stack
 
-Check out the design on **Figma**: [ Portfolio](https://www.figma.com/design/w3sxEeXrOMTYFNCCpwbXVj/SoloAk-Portfolio?node-id=0-1&t=KrmO0xNIRcY7q1dd-1)
+| Area | Tools |
+| --- | --- |
+| Build | Vite 8, React 19 (JavaScript) |
+| Styling | Tailwind CSS 4 (CSS-first `@theme`, OKLCH tokens in `src/styles/index.css`) |
+| Motion | GSAP 3 (ScrollTrigger, SplitText) with `@gsap/react`, Lenis smooth scroll on GSAP's ticker |
+| 3D | three + @react-three/fiber, lazy-loaded |
+| i18n | i18next + react-i18next (`src/i18n/en.js`, `src/i18n/am.js`) |
+| Contact | @emailjs/browser, loaded only when the form is sent |
+| Fonts | Self-hosted Bricolage Grotesque, Instrument Sans and Noto Sans Ethiopic (Fontsource) |
 
-**Note:** The data used in the Figma design and portfolio is **sample data** for demonstration purposes.
+## Features
 
-## Table of Contents
+- Preloader with name reveal (under 1.5 s), then the hero intro
+- Hero: particle Ethiopian cross that assembles, parts around the pointer and unravels on scroll. Desktop gets WebGL; phones and low-power devices get a light 2D canvas; reduced motion gets a static drawing
+- About: words light up as you scroll, WebGL ripple on the portrait (mouse only), count-up stats
+- Stack: marquee rows grouped by Frontend, Backend, Database and Tools, with a pause button
+- Work: pinned horizontal scroll on desktop, vertical stack on mobile, cursor-following colour reveal on covers
+- Contact: validated EmailJS form with inline errors, success and failure states
+- Footer: live Addis Ababa time, back to top
+- Floating nav that hides on scroll down, full-screen mobile menu, EN / አማ switcher, theme toggle, follower cursor, scroll progress, grain
+- `prefers-reduced-motion` turns off smooth scroll, pinning, scrubbing, GL and the preloader
+- `lang`, title and description follow the language; Open Graph image, JSON-LD and favicons included
 
-- [Technologies Used](#technologies-used)
-- [Features](#features)
-- [Getting Started](#getting-started)
-- [Usage](#usage)
+## Run it
 
-## 🚀 Technologies Used
-
-- **React**: A JavaScript library for building user interfaces.
-- **Vite**: A fast build tool that provides a smooth development experience.
-- **React Icons**: For utilizing popular icons in the UI.
-- **i18next**: For internationalization and language support.
-- **Tailwind CSS**: A utility-first CSS framework for styling.
-
-## ✨ Features
-
-- 🌑 **Dark Mode** – Toggle between light and dark themes effortlessly.
-- 📱 **Responsive Design** – Fully optimized for desktop and mobile screens.
-- 🌍 **Multi-language Support** – Supports multiple languages with an easy switcher.
-- 🏎 **Optimized Performance** – Built with Vite for fast loading and smooth navigation.
-- 📌 **Dynamic Projects Showcase** – Showcases work dynamically using JSON data.
-- 📜 **Smooth Animations** – Enhances user experience with subtle UI animations.
-- 📜 **Slide-in Mobile Menu** – Intuitive navigation for mobile users.
-
-## Getting Started
-
-## 🔧 Installation & Setup
-
-Follow these steps to run the project locally:
-
-### 1️⃣ Clone the Repository
-```bash
-git clone https://github.com/SoloAk21/portfolio.git
-cd portfolio
-```
-
-### 2️⃣ Install Dependencies
 ```bash
 npm install
+cp .env.example .env   # fill in your EmailJS keys
+npm run dev            # http://localhost:5173/portfolio/
+npm run lint
+npm run build && npm run preview
 ```
 
-### 3️⃣ Start the Development Server
-```bash
-npm run dev
-```
+### Environment variables
 
-Now, open your browser and go to `http://localhost:3000` to view your portfolio in action!
+| Name | Purpose |
+| --- | --- |
+| `VITE_EMAILJS_SERVICE_ID` | EmailJS service |
+| `VITE_EMAILJS_TEMPLATE_ID` | EmailJS template (receives `name`, `email`, `phone`, `message`) |
+| `VITE_EMAILJS_PUBLIC_KEY` | EmailJS public key (the old `VITE_EMAILJS_USER_ID` still works) |
+| `VITE_SITE_URL` | Optional absolute site URL for canonical and Open Graph tags |
 
-## 📖 Usage
+The site is built for `/portfolio/` (GitHub Pages). To deploy at a domain root, change `BASE` in `vite.config.js` to `"/"`.
 
-- Explore sections: **Home**, **About**, **Tools**, **Projects**, and **Contact**.
-- Use the **language switcher** to change site language.
-- Toggle between **dark and light modes** for personalized viewing.
-- View **live project previews** and details.
+## Editing content
 
+- Projects, socials, stats and the tool list: `src/data/site.js`. Search for `TODO(Solomon)` for anything still missing.
+- Add a project screenshot to `public/assets/images/projects/` and set `image: "assets/images/projects/<file>.webp"`.
+- UI text: `src/i18n/en.js` and `src/i18n/am.js`. Brand and tool names stay in English in both.
+- Résumé: replace `public/assets/files/soloak-resume.pdf`.
 
+## Design skills
 
-**Note:** The data displayed in this portfolio is **sample data** and may not reflect real projects or information.
-
+`.claude/skills/` holds the design skills used for this redesign (frontend-design, GSAP, awwwards and jury, web-design-guidelines, and the three.js / R3F / motion set from claudedesignskills). Each was read before it was added.

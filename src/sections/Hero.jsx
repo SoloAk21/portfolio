@@ -7,6 +7,7 @@ import { deviceTier, useInViewport } from "../lib/hooks";
 import { RESUME_URL, SOCIALS } from "../data/site";
 import { crossPoints } from "../three/pattern";
 import Magnetic from "../components/Magnetic";
+import CrossCanvas from "../components/CrossCanvas";
 
 const HeroScene = lazy(() => import("../three/HeroScene"));
 
@@ -46,14 +47,15 @@ export default function Hero() {
   const artVisible = useInViewport(art, "100px");
   const [tier] = useState(deviceTier);
   const [gl] = useState(hasWebGL);
-  const use3D = gl && !reduced;
+  // Full WebGL on capable desktops; a 2D canvas on phones and low-power devices.
+  const mode = reduced ? "static" : gl && tier === "high" ? "3d" : "2d";
 
   // Intro: name rises out of its line masks, the role line widens into place.
   useGSAP(
     () => {
       if (!introDone || reduced) return;
-      const name = SplitText.create("[data-hero-name]", { type: "lines,chars", mask: "lines" });
-      const role = SplitText.create("[data-hero-role]", { type: "chars" });
+      const name = SplitText.create("[data-hero-name]", { type: "lines,chars", mask: "lines", aria: "hidden" });
+      const role = SplitText.create("[data-hero-role]", { type: "chars", aria: "hidden" });
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
         .from(name.chars, { yPercent: 115, duration: 1.2, stagger: 0.03 })
@@ -93,13 +95,15 @@ export default function Hero() {
         ref={art}
         role="img"
         aria-label={t("a11y.heroArt")}
-        className="pointer-events-none absolute inset-0 opacity-45 md:left-[38%] md:opacity-100"
+        className="pointer-events-none absolute inset-x-0 top-16 h-[36svh] opacity-90 md:inset-y-0 md:left-[42%] md:h-auto md:opacity-100"
       >
-        {use3D ? (
+        {mode === "3d" && (
           <Suspense fallback={null}>
             <HeroScene tier={tier} active={artVisible} introDone={introDone} theme={theme} sectionRef={root} />
           </Suspense>
-        ) : (
+        )}
+        {mode === "2d" && <CrossCanvas introDone={introDone} active={artVisible} theme={theme} />}
+        {mode === "static" && (
           <div className="absolute inset-y-[12%] right-[4%] aspect-square max-w-full">
             <CrossFallback />
           </div>
@@ -115,12 +119,16 @@ export default function Hero() {
           {t("hero.location")}
         </p>
 
-        <h1 id="hero-title" className="max-w-[14ch]">
-          <span data-hero-name className={`display-xl block text-ink ${before}`} key={`n-${i18n.language}`}>
+        <h1 id="hero-title">
+          <span className="sr-only">
+            {t("hero.name")}, {t("hero.role")}
+          </span>
+          <span aria-hidden="true" data-hero-name className={`display-xl block max-w-[7ch] text-ink ${before}`} key={`n-${i18n.language}`}>
             {t("hero.name")}
           </span>
           <span
             data-hero-role
+            aria-hidden="true"
             key={`r-${i18n.language}`}
             onPointerEnter={wave}
             className={`mt-4 block font-display text-[clamp(1.6rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.03em] text-accent ${before}`}

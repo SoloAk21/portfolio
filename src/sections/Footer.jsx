@@ -77,7 +77,7 @@ export default function Footer() {
 
       <p
         aria-hidden="true"
-        className="mt-16 select-none whitespace-nowrap text-center font-display text-[clamp(4rem,19vw,20rem)] font-bold leading-[0.78] tracking-[-0.065em] text-ink"
+        className="mt-16 select-none whitespace-nowrap text-center font-display text-[clamp(4rem,19vw,20rem)] font-bold leading-[0.8] tracking-[-0.05em] text-ink"
       >
         SoloAk<span className="text-accent">.</span>
       </p>

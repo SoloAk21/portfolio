@@ -51,6 +51,8 @@ const am = {
   stack: {
     mark: "መሣሪያዎች",
     title: "የምሠራባቸው መሣሪያዎች",
+    pause: "እንቅስቃሴውን አቁም",
+    play: "እንቅስቃሴውን ቀጥል",
     groups: {
       frontend: "ፍሮንትኤንድ",
       backend: "ባክኤንድ",
@@ -76,10 +78,10 @@ const am = {
     email: "ኢሜይል",
     phone: "ስልክ (አማራጭ)",
     message: "መልእክት",
-    namePh: "ስምዎ",
+    namePh: "ስምዎ…",
     emailPh: "you@example.com",
-    phonePh: "+251",
-    messagePh: "ስለ ፕሮጀክትዎ ጥቂት መስመሮች",
+    phonePh: "+251 9…",
+    messagePh: "ስለ ፕሮጀክትዎ ጥቂት መስመሮች…",
     send: "መልእክቱን ላክ",
     sending: "በመላክ ላይ…",
     sent: "መልእክትዎ ተልኳል። በቅርቡ እመልስልዎታለሁ።",

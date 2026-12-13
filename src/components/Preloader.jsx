@@ -24,7 +24,7 @@ export default function Preloader() {
       let split;
       fonts.then(() => {
         if (!root.current) return;
-        split = SplitText.create(root.current.querySelector("[data-name]"), { type: "chars", mask: "chars" });
+        split = SplitText.create(root.current.querySelector("[data-name]"), { type: "chars", mask: "chars", aria: "none" });
         gsap
           .timeline({
             onComplete: () => {

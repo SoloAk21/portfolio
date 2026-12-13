@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FiPause, FiPlay } from "react-icons/fi";
 import { STACK } from "../data/site";
 import SectionMark from "../components/SectionMark";
 
 function Chip({ name, icon: Icon, extra }) {
   return (
     <span
+      translate="no"
       className={`inline-flex shrink-0 items-center gap-4 pr-12 font-display text-[clamp(2rem,5.5vw,4.75rem)] font-semibold leading-none tracking-[-0.04em] text-ink md:pr-16 ${extra ? "motion-reduce:hidden" : ""}`}
     >
       <Icon aria-hidden="true" className="size-[0.7em] text-accent" />
@@ -41,8 +44,9 @@ function Row({ items, reverse, duration }) {
 export default function Stack() {
   const { t } = useTranslation();
   const groups = Object.keys(STACK);
+  const [paused, setPaused] = useState(false);
   return (
-    <section id="stack" aria-labelledby="stack-title" className="relative overflow-hidden border-y border-line py-28 md:py-40">
+    <section id="stack" data-paused={paused} aria-labelledby="stack-title" className="relative overflow-hidden border-y border-line py-28 md:py-40">
       <div className="shell mb-14 flex flex-wrap items-end justify-between gap-6 md:mb-20">
         <div>
           <SectionMark n={2}>{t("stack.mark")}</SectionMark>
@@ -50,6 +54,15 @@ export default function Stack() {
             {t("stack.title")}
           </h2>
         </div>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-ink transition-colors hover:border-ink motion-reduce:hidden"
+        >
+          {paused ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+          {paused ? t("stack.play") : t("stack.pause")}
+        </button>
       </div>
 
       <div className="space-y-10 md:space-y-14">
@@ -62,7 +75,9 @@ export default function Stack() {
             {/* Screen readers get a plain list; the marquee is visual only. */}
             <ul className="sr-only">
               {STACK[g].map((it) => (
-                <li key={it.name}>{it.name}</li>
+                <li key={it.name} translate="no">
+                  {it.name}
+                </li>
               ))}
             </ul>
             <div aria-hidden="true">

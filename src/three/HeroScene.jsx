@@ -28,11 +28,11 @@ const vertex = /* glsl */ `
 
     // idle breathing: the weave never fully rests
     pos.z += sin(uTime * 0.7 + aRand * 6.2831) * 0.035;
-    pos.xy += vec2(cos(uTime * 0.5 + aRand * 12.0), sin(uTime * 0.6 + aRand * 9.0)) * 0.006;
+    pos.xy += vec2(cos(uTime * 0.5 + aRand * 12.0), sin(uTime * 0.6 + aRand * 9.0)) * 0.0025;
 
     // pointer pushes the threads apart
     vec2 d = pos.xy - uMouse;
-    float heat = smoothstep(0.5, 0.0, length(d));
+    float heat = 1.0 - smoothstep(0.0, 0.5, length(d));
     pos.xy += normalize(d + 1e-4) * heat * 0.18;
     pos.z += heat * 0.45;
 
@@ -41,7 +41,7 @@ const vertex = /* glsl */ `
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * uPixelRatio * (0.55 + aRand * 0.9) * (1.0 + heat * 1.2) / -mv.z;
+    gl_PointSize = uSize * uPixelRatio * (0.75 + aRand * 0.5) * (1.0 + heat * 1.2) / -mv.z;
     vRand = aRand;
     vWeight = aWeight;
     vHeat = heat;
@@ -59,9 +59,9 @@ const fragment = /* glsl */ `
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.1, d);
+    float a = 1.0 - smoothstep(0.1, 0.5, d);
     vec3 col = mix(uInk, uAccent, smoothstep(0.15, 0.6, vWeight));
-    col = mix(col, uEmber, step(0.86, vRand));
+    col = mix(col, uEmber, step(0.94, vRand));
     col = mix(col, uEmber, vHeat * 0.6);
     gl_FragColor = vec4(col, a * uAlpha);
   }
@@ -107,37 +107,48 @@ function Weave({ density, introDone, theme, pointer, scrollRef }) {
     []
   );
 
+  // R3F copies the uniforms prop onto the material, so always write to the live ones.
+  const live = () => material.current?.uniforms;
+
   useEffect(() => {
-    uniforms.uPixelRatio.value = gl.getPixelRatio();
-    uniforms.uSize.value = size.width < 640 ? 22 : 28;
-  }, [gl, size, uniforms]);
+    const u = live();
+    if (!u) return;
+    u.uPixelRatio.value = gl.getPixelRatio();
+    u.uSize.value = size.width < 640 ? 22 : 28;
+  }, [gl, size]);
 
   // Re-read the palette whenever the theme flips.
   useEffect(() => {
-    uniforms.uAccent.value = cssColor("--accent");
-    uniforms.uEmber.value = cssColor("--ember");
-    uniforms.uInk.value = cssColor("--ink");
-    uniforms.uAlpha.value = theme === "light" ? 0.95 : 0.9;
-    if (material.current) {
+    const u = live();
+    if (!u) return;
+    u.uAccent.value = cssColor("--accent");
+    u.uEmber.value = cssColor("--ember");
+    u.uInk.value = cssColor("--ink");
+    u.uAlpha.value = theme === "light" ? 0.95 : 0.9;
+    {
       material.current.blending = theme === "light" ? NormalBlending : AdditiveBlending;
       material.current.needsUpdate = true;
     }
-  }, [theme, uniforms]);
+  }, [theme]);
 
   useEffect(() => {
-    if (!introDone) return;
-    const tw = gsap.to(uniforms.uProgress, { value: 1.6, duration: 2.6, ease: "power2.out" });
+    const u = live();
+    if (!introDone || !u) return;
+    const tw = gsap.to(u.uProgress, { value: 1.6, duration: 2.6, ease: "power2.out" });
     return () => tw.kill();
-  }, [introDone, uniforms]);
+  }, [introDone]);
 
   useFrame((state, delta) => {
+    const uniforms = live();
+    if (!uniforms) return;
     uniforms.uTime.value += delta;
     uniforms.uScroll.value += (scrollRef.current - uniforms.uScroll.value) * Math.min(1, delta * 6);
     // pointer in pattern space (the group sits at scale 1, camera z 3.2)
     const target = pointer.current;
     const v = state.viewport;
-    const mx = (target.x * v.width) / 2 - (group.current?.position.x ?? 0);
-    const my = (target.y * v.height) / 2;
+    // Until the visitor moves the pointer, keep the parting effect off the motif.
+    const mx = target.active ? (target.x * v.width) / 2 : 9;
+    const my = target.active ? (target.y * v.height) / 2 : 9;
     const m = uniforms.uMouse.value;
     m.x += (mx - m.x) * Math.min(1, delta * 8);
     m.y += (my - m.y) * Math.min(1, delta * 8);
@@ -177,11 +188,13 @@ function Weave({ density, introDone, theme, pointer, scrollRef }) {
  * as you scroll away. Pauses whenever it is off screen.
  */
 export default function HeroScene({ tier, active, introDone, theme, sectionRef }) {
-  const pointer = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0, active: false });
   const scrollRef = useRef(0);
 
   useEffect(() => {
     const move = (e) => {
+      if (e.pointerType !== "mouse") return;
+      pointer.current.active = true;
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
@@ -202,7 +215,7 @@ export default function HeroScene({ tier, active, introDone, theme, sectionRef }
     <Canvas
       dpr={[1, tier === "high" ? 1.75 : 1.25]}
       frameloop={active ? "always" : "never"}
-      camera={{ position: [0, 0, 3.2], fov: 45 }}
+      camera={{ position: [0, 0, 3.5], fov: 45 }}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >

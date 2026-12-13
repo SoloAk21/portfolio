@@ -38,6 +38,7 @@
   --ember: oklch(0.74 0.15 52);
   --danger: oklch(0.72 0.17 25);
   --grain-opacity: 0.07;
+  --reveal-from: 0.4;
 }
 
 [data-theme="light"] {
@@ -52,6 +53,7 @@
   --ember: oklch(0.56 0.16 45);
   --danger: oklch(0.5 0.18 25);
   --grain-opacity: 0.05;
+  --reveal-from: 0.5;
 }
 
 @layer base {
@@ -91,6 +93,26 @@
     letter-spacing: -0.01em;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a,
+  button,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--accent-ink);
@@ -123,17 +145,17 @@
   .display-xl {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(3.4rem, 13.5vw, 13rem);
+    font-size: clamp(3.6rem, 15vw, 13rem);
     line-height: 0.86;
-    letter-spacing: -0.055em;
-    font-variation-settings: "opsz" 96, "wdth" 85;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 96, "wdth" 88;
   }
   .display-lg {
     font-family: var(--font-display);
     font-weight: 650;
     font-size: clamp(2.6rem, 8vw, 7.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.045em;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
   }
   .display-md {
     font-family: var(--font-display);
@@ -276,14 +298,15 @@
     animation: marquee var(--marquee-duration, 40s) linear infinite;
     animation-direction: var(--marquee-direction, normal);
   }
-  .marquee:hover .marquee-track {
+  .marquee:hover .marquee-track,
+  [data-paused="true"] .marquee-track {
     animation-play-state: paused;
   }
 
   @media (hover: hover) {
     .spot-mask {
-      -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) + 12%));
-      mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) + 12%));
+      -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) * 1.35));
+      mask-image: radial-gradient(circle at var(--x) var(--y), #000 var(--r), transparent calc(var(--r) * 1.35));
     }
   }
   section[tabindex="-1"]:focus {

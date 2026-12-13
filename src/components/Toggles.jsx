@@ -8,7 +8,7 @@ export function LanguageToggle() {
     <button
       type="button"
       onClick={() => i18n.changeLanguage(isAm ? "en" : "am")}
-      aria-label={t("a11y.switchLang")}
+      title={t("a11y.switchLang")}
       className="relative grid h-10 grid-cols-2 items-center rounded-full border border-line px-1 text-sm font-semibold"
     >
       <span
@@ -21,6 +21,7 @@ export function LanguageToggle() {
       <span lang="am" className={`relative z-10 px-2.5 transition-colors duration-500 ${isAm ? "text-bg" : "text-muted"}`}>
         አማ
       </span>
+      <span className="sr-only">{t("a11y.switchLang")}</span>
     </button>
   );
 }
@@ -45,15 +46,15 @@ export function ThemeToggle() {
             cy={dark ? 7 : -6}
             r="7"
             fill="black"
-            className="transition-all duration-700 ease-out-expo"
+            className="transition-[cx,cy] duration-700 ease-out-expo"
           />
         </mask>
-        <circle cx="12" cy="12" r={dark ? 8 : 5} fill="currentColor" mask="url(#eclipse)" className="transition-all duration-700 ease-out-expo" />
+        <circle cx="12" cy="12" r={dark ? 8 : 5} fill="currentColor" mask="url(#eclipse)" className="transition-[r] duration-700 ease-out-expo" />
         <g
           stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
-          className={`origin-center transition-all duration-700 ease-out-expo ${dark ? "rotate-45 scale-0 opacity-0" : "opacity-100"}`}
+          className={`origin-center [transform-box:fill-box] transition-[rotate,scale,opacity] duration-700 ease-out-expo ${dark ? "rotate-45 scale-0 opacity-0" : "opacity-100"}`}
         >
           <path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4" />
         </g>

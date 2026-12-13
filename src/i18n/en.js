@@ -49,6 +49,8 @@ const en = {
   stack: {
     mark: "Stack",
     title: "The tools I ship with",
+    pause: "Pause motion",
+    play: "Play motion",
     groups: {
       frontend: "Frontend",
       backend: "Backend",
@@ -58,7 +60,7 @@ const en = {
   },
   work: {
     mark: "Selected work",
-    title: "Things I've built",
+    title: "Things I’ve built",
     hint: "Keep scrolling",
     live: "Live site",
     code: "Source code",
@@ -68,16 +70,16 @@ const en = {
   },
   contact: {
     mark: "Contact",
-    title: "Let's work together",
+    title: "Let’s work together",
     intro: "Tell me what you're building and I'll get back to you.",
     name: "Name",
     email: "Email",
     phone: "Phone (optional)",
     message: "Message",
-    namePh: "Your name",
+    namePh: "Your name…",
     emailPh: "you@example.com",
-    phonePh: "+251",
-    messagePh: "A few lines about your project",
+    phonePh: "+251 9…",
+    messagePh: "A few lines about your project…",
     send: "Send message",
     sending: "Sending…",
     sent: "Message sent. I'll get back to you soon.",

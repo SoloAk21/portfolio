@@ -66,10 +66,13 @@ function Plane({ src, hover, mouse, onReady }) {
   );
 
   useFrame((_, delta) => {
-    uniforms.uTime.value += delta;
-    uniforms.uPlaneAspect.value = viewport.width / viewport.height;
-    uniforms.uHover.value = hover.current.value;
-    const m = uniforms.uMouse.value;
+    // R3F copies the uniforms prop onto the material; write to the live ones.
+    const u = mat.current?.uniforms;
+    if (!u) return;
+    u.uTime.value += delta;
+    u.uPlaneAspect.value = viewport.width / viewport.height;
+    u.uHover.value = hover.current.value;
+    const m = u.uMouse.value;
     m.x += (mouse.current.x - m.x) * Math.min(1, delta * 6);
     m.y += (mouse.current.y - m.y) * Math.min(1, delta * 6);
   });

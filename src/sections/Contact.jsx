@@ -48,7 +48,7 @@ export default function Contact() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const split = SplitText.create("[data-contact-title]", { type: "lines,words", mask: "lines" });
+        const split = SplitText.create("[data-contact-title]", { type: "lines,words", mask: "lines", aria: "none" });
         gsap.from(split.words, {
           yPercent: 110,
           stagger: 0.06,
@@ -117,7 +117,7 @@ export default function Contact() {
           id="contact-title"
           data-contact-title
           key={i18n.language}
-          className="display-xl mt-8 max-w-[11ch] text-ink"
+          className="display-xl mt-8 max-w-[11ch] pb-[0.08em] !leading-[0.98] text-ink"
         >
           {t("contact.title")}
         </h2>

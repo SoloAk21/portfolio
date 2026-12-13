@@ -64,6 +64,13 @@ export default function Header() {
     { dependencies: [open], scope: menu }
   );
 
+  // Keep focus inside the open menu: everything behind it becomes inert.
+  useEffect(() => {
+    const behind = [document.getElementById("main"), document.querySelector("footer")];
+    behind.forEach((el) => el && (el.inert = open));
+    return () => behind.forEach((el) => el && (el.inert = false));
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -91,11 +98,12 @@ export default function Header() {
         {t("a11y.skip")}
       </a>
 
-      <header ref={bar} className="fixed inset-x-0 top-0 z-[60] pt-4">
+      <header ref={bar} className="fixed inset-x-0 top-0 z-[60] pt-[max(1rem,env(safe-area-inset-top))]">
         <div className="shell flex items-center justify-between gap-4">
           <a
             href="#home"
             onClick={go("home")}
+            translate="no"
             className="font-display text-2xl font-bold tracking-[-0.04em] text-ink"
             aria-label="SoloAk, back to top"
           >
@@ -146,7 +154,7 @@ export default function Header() {
         role="dialog"
         aria-modal="true"
         aria-label={t("a11y.menuOpen")}
-        className="invisible fixed inset-0 z-[55] flex flex-col justify-between bg-surface px-6 pb-10 pt-28 md:hidden"
+        className="invisible fixed inset-0 z-[55] flex flex-col justify-between overscroll-contain bg-surface px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-28 md:hidden"
         style={{ clipPath: "circle(0% at calc(100% - 2.5rem) 2.5rem)" }}
       >
         <nav aria-label="Mobile">

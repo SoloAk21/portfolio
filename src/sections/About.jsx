@@ -25,10 +25,11 @@ export default function About() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // Words light up as you read down the paragraph.
-        const split = SplitText.create("[data-reveal]", { type: "words" });
+        const split = SplitText.create("[data-reveal]", { type: "words", aria: "hidden" });
+        const from = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--reveal-from")) || 0.4;
         gsap.fromTo(
           split.words,
-          { opacity: 0.16 },
+          { opacity: from },
           {
             opacity: 1,
             ease: "none",
@@ -76,7 +77,8 @@ export default function About() {
         </div>
 
         <div className="md:col-span-7 lg:col-span-8">
-          <p data-reveal key={`lead-${i18n.language}`} className="display-md max-w-[24ch] text-ink lg:max-w-[28ch]">
+          <p className="sr-only">{t("about.lead")}</p>
+          <p aria-hidden="true" data-reveal key={`lead-${i18n.language}`} className="display-md max-w-[24ch] text-ink lg:max-w-[28ch]">
             {t("about.lead")}
           </p>
           <p className="mt-10 max-w-[52ch] text-lg text-muted">{t("about.body")}</p>

@@ -22,8 +22,8 @@ function Cover({ project, tone }) {
       />
     );
   }
-  const c1 = tone === "mute" ? `oklch(0.32 0.01 ${h})` : `oklch(0.62 0.13 ${h})`;
-  const c2 = tone === "mute" ? `oklch(0.22 0.01 ${h})` : `oklch(0.3 0.08 ${h})`;
+  const c1 = tone === "mute" ? `oklch(0.34 0.035 ${h})` : `oklch(0.62 0.13 ${h})`;
+  const c2 = tone === "mute" ? `oklch(0.23 0.02 ${h})` : `oklch(0.3 0.08 ${h})`;
   return (
     <div
       aria-hidden="true"
@@ -86,7 +86,7 @@ function ProjectCard({ project, index, total, t, lang }) {
     <article
       data-card
       aria-labelledby={`p-${project.id}`}
-      className="group relative flex w-full shrink-0 flex-col gap-6 lg:h-[min(44rem,calc(100svh-17rem))] lg:w-[min(64rem,72vw)] lg:flex-row lg:gap-10"
+      className="group relative flex w-full shrink-0 flex-col gap-6 lg:h-[min(42rem,calc(100svh-21rem))] lg:w-[min(64rem,72vw)] lg:flex-row lg:gap-10"
     >
       <div
         ref={media}
@@ -116,14 +116,14 @@ function ProjectCard({ project, index, total, t, lang }) {
             {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
             {project.year && <span className="ml-3 font-sans font-normal text-muted">{project.year}</span>}
           </p>
-          <h3 id={`p-${project.id}`} className="display-md mt-4 text-ink">
+          <h3 id={`p-${project.id}`} translate="no" className="display-md mt-4 text-ink">
             {project.name}
           </h3>
           <p className="mt-5 max-w-[42ch] text-muted">{project.summary[lang] ?? project.summary.en}</p>
           {project.tags.length > 0 && (
-            <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink" aria-label="Tech stack">
+            <ul translate="no" className="mt-6 flex flex-wrap gap-2 text-sm text-ink" aria-label="Tech stack">
               {project.tags.map((tag) => (
-                <li key={tag} className="before:mr-4 before:text-line before:content-['/'] first:before:hidden">
+                <li key={tag} className="rounded-full bg-surface px-3 py-1">
                   {tag}
                 </li>
               ))}
@@ -172,7 +172,7 @@ export default function Work() {
 
   return (
     <section id="work" ref={root} aria-labelledby="work-title" className="relative py-28 lg:py-0">
-      <div data-pin className="lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
+      <div data-pin className="lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden lg:pt-20">
         <div className="shell mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-10">
           <div>
             <SectionMark n={3}>{t("work.mark")}</SectionMark>
