@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { useApp } from "../lib/app-context";
 import { useFinePointer, useInViewport, useNearViewport } from "../lib/hooks";
@@ -9,7 +9,6 @@ import SectionMark from "../components/SectionMark";
 const PhotoScene = lazy(() => import("../three/PhotoScene"));
 
 export default function About() {
-  const { t, i18n } = useTranslation();
   const { reduced } = useApp();
   const fine = useFinePointer();
   const root = useRef(null);
@@ -64,7 +63,7 @@ export default function About() {
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [i18n.language, reduced], revertOnUpdate: true }
+    { scope: root, dependencies: [reduced], revertOnUpdate: true }
   );
 
   return (
@@ -78,7 +77,7 @@ export default function About() {
 
         <div className="md:col-span-7 lg:col-span-8">
           <p className="sr-only">{t("about.lead")}</p>
-          <p aria-hidden="true" data-reveal key={`lead-${i18n.language}`} className="display-md max-w-[24ch] text-ink lg:max-w-[28ch]">
+          <p aria-hidden="true" data-reveal className="display-md max-w-[24ch] text-ink lg:max-w-[28ch]">
             {t("about.lead")}
           </p>
           <p className="mt-10 max-w-[52ch] text-lg text-muted">{t("about.body")}</p>

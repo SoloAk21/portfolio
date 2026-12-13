@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { FiArrowUpRight, FiCheck, FiLoader } from "react-icons/fi";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { CONTACT_LINKS, EMAIL } from "../data/site";
@@ -37,7 +37,6 @@ function Field({ name, label, error, as = "input", ...props }) {
 }
 
 export default function Contact() {
-  const { t, i18n } = useTranslation();
   const root = useRef(null);
   const form = useRef(null);
   const [values, setValues] = useState({ name: "", email: "", phone: "", message: "" });
@@ -64,7 +63,7 @@ export default function Contact() {
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [i18n.language], revertOnUpdate: true }
+    { scope: root, dependencies: [], revertOnUpdate: true }
   );
 
   const validate = (v) => {
@@ -116,7 +115,6 @@ export default function Contact() {
         <h2
           id="contact-title"
           data-contact-title
-          key={i18n.language}
           className="display-xl mt-8 max-w-[11ch] pb-[0.08em] !leading-[0.98] text-ink"
         >
           {t("contact.title")}

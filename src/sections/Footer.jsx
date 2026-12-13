@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { FiArrowUp } from "react-icons/fi";
 import { useApp } from "../lib/app-context";
 import { NAV, SOCIALS } from "../data/site";
 import Magnetic from "../components/Magnetic";
 
-function useAddisTime(locale) {
+function useAddisTime() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 15_000);
     return () => clearInterval(id);
   }, []);
-  return new Intl.DateTimeFormat(locale === "am" ? "am-ET" : "en-GB", {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Addis_Ababa",
     hour: "2-digit",
     minute: "2-digit",
@@ -20,9 +20,8 @@ function useAddisTime(locale) {
 }
 
 export default function Footer() {
-  const { t, i18n } = useTranslation();
   const { scrollTo } = useApp();
-  const time = useAddisTime(i18n.language);
+  const time = useAddisTime();
   const year = new Date().getFullYear();
 
   return (

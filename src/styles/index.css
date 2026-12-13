@@ -8,8 +8,8 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-display: "Bricolage Grotesque Variable", "Noto Sans Ethiopic Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Instrument Sans Variable", "Noto Sans Ethiopic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -83,16 +83,6 @@
     transition: background-color 0.5s var(--ease-out-expo), color 0.5s var(--ease-out-expo);
   }
 
-  /* Amharic gets the Ethiopic face first and a touch more leading. */
-  :lang(am) body {
-    font-family: "Noto Sans Ethiopic Variable", var(--font-sans);
-    line-height: 1.7;
-  }
-  :lang(am) .font-display {
-    font-family: "Noto Sans Ethiopic Variable", var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
   h1,
   h2,
   h3 {
@@ -164,13 +154,6 @@
     line-height: 1;
     letter-spacing: -0.035em;
   }
-  :lang(am) .display-xl,
-  :lang(am) .display-lg,
-  :lang(am) .display-md {
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
   /* Section marker: the page really is a sequence, so the numbers stay. */
   .section-mark {
     display: flex;

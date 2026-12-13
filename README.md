@@ -1,6 +1,6 @@
 # SoloAk: portfolio of Solomon Asefa
 
-Personal site of Solomon Asefa, full stack developer and graphic designer in Addis Ababa, Ethiopia. English and Amharic, dark and light themes.
+Personal site of Solomon Asefa, full stack developer and graphic designer in Addis Ababa, Ethiopia. Dark and light themes.
 
 The 2026 redesign is called **"Developer from Addis"**: a dark, editorial page on a roasted-coffee ground, with an Ethiopian processional cross woven from particles as the one signature moment.
 
@@ -12,7 +12,6 @@ The 2026 redesign is called **"Developer from Addis"**: a dark, editorial page o
 | Styling | Tailwind CSS 4 (CSS-first `@theme`, OKLCH tokens in `src/styles/index.css`) |
 | Motion | GSAP 3 (ScrollTrigger, SplitText) with `@gsap/react`, Lenis smooth scroll on GSAP's ticker |
 | 3D | three + @react-three/fiber, lazy-loaded |
-| i18n | i18next + react-i18next (`src/i18n/en.js`, `src/i18n/am.js`) |
 | Contact | @emailjs/browser, loaded only when the form is sent |
 | Fonts | Self-hosted Bricolage Grotesque, Instrument Sans and Noto Sans Ethiopic (Fontsource) |
 
@@ -54,7 +53,7 @@ The site is built for `/portfolio/` (GitHub Pages). To deploy at a domain root, 
 
 - Projects, socials, stats and the tool list: `src/data/site.js`. Search for `TODO(Solomon)` for anything still missing.
 - Add a project screenshot to `public/assets/images/projects/` and set `image: "assets/images/projects/<file>.webp"`.
-- UI text: `src/i18n/en.js` and `src/i18n/am.js`. Brand and tool names stay in English in both.
+- UI text: `src/content/copy.js`.
 - Résumé: replace `public/assets/files/soloak-resume.pdf`.
 
 ## Design skills

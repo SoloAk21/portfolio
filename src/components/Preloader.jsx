@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { useApp } from "../lib/app-context";
 
@@ -7,7 +7,6 @@ const MAX_WAIT = 900; // ms we wait for fonts before revealing anyway
 
 /** Short name reveal (under 1.5 s), then hands off to the hero. */
 export default function Preloader() {
-  const { t } = useTranslation();
   const { reduced, setIntroDone, lenis } = useApp();
   const root = useRef(null);
   const [gone, setGone] = useState(false);

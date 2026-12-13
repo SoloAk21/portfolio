@@ -1,6 +1,4 @@
-// English UI strings. Brand and tool names (React, Git, MongoDB…) are never
-// translated; they live in src/data/site.js and stay in English everywhere.
-const en = {
+export const COPY = {
   meta: {
     title: "Solomon Asefa, Full Stack Developer in Addis Ababa",
     description:
@@ -10,7 +8,6 @@ const en = {
     skip: "Skip to main content",
     menuOpen: "Open menu",
     menuClose: "Close menu",
-    switchLang: "Switch to Amharic",
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
     newTab: "opens in a new tab",
@@ -101,4 +98,10 @@ const en = {
   },
 };
 
-export default en;
+
+/** Look up a copy string by dotted key, with {{var}} interpolation. */
+export function t(key, vars) {
+  const value = key.split(".").reduce((o, k) => o?.[k], COPY);
+  if (typeof value !== "string" || !vars) return value ?? key;
+  return value.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
+}

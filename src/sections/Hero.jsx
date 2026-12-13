@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { FiArrowDown, FiDownload } from "react-icons/fi";
 import { gsap, SplitText, useGSAP } from "../lib/gsap";
 import { useApp } from "../lib/app-context";
@@ -40,7 +40,6 @@ function CrossFallback() {
 }
 
 export default function Hero() {
-  const { t, i18n } = useTranslation();
   const { introDone, reduced, theme, scrollTo } = useApp();
   const root = useRef(null);
   const art = useRef(null);
@@ -66,7 +65,7 @@ export default function Hero() {
         role.revert();
       };
     },
-    { scope: root, dependencies: [introDone, reduced, i18n.language], revertOnUpdate: true }
+    { scope: root, dependencies: [introDone, reduced], revertOnUpdate: true }
   );
 
   // Hovering the role sends a width wave through the letters.
@@ -123,13 +122,12 @@ export default function Hero() {
           <span className="sr-only">
             {t("hero.name")}, {t("hero.role")}
           </span>
-          <span aria-hidden="true" data-hero-name className={`display-xl block max-w-[7ch] text-ink ${before}`} key={`n-${i18n.language}`}>
+          <span aria-hidden="true" data-hero-name className={`display-xl block max-w-[7ch] text-ink ${before}`}>
             {t("hero.name")}
           </span>
           <span
             data-hero-role
             aria-hidden="true"
-            key={`r-${i18n.language}`}
             onPointerEnter={wave}
             className={`mt-4 block font-display text-[clamp(1.6rem,4.4vw,3.75rem)] font-medium leading-none tracking-[-0.03em] text-accent ${before}`}
           >

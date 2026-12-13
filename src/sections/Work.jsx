@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { TbBrandTelegram } from "react-icons/tb";
 import { gsap, useGSAP } from "../lib/gsap";
@@ -68,7 +68,7 @@ function ProjectLinks({ project, t }) {
   );
 }
 
-function ProjectCard({ project, index, total, t, lang }) {
+function ProjectCard({ project, index, total }) {
   const media = useRef(null);
 
   // Colour follows the cursor through a soft circular mask.
@@ -119,7 +119,7 @@ function ProjectCard({ project, index, total, t, lang }) {
           <h3 id={`p-${project.id}`} translate="no" className="display-md mt-4 text-ink">
             {project.name}
           </h3>
-          <p className="mt-5 max-w-[42ch] text-muted">{project.summary[lang] ?? project.summary.en}</p>
+          <p className="mt-5 max-w-[42ch] text-muted">{project.summary}</p>
           {project.tags.length > 0 && (
             <ul translate="no" className="mt-6 flex flex-wrap gap-2 text-sm text-ink" aria-label="Tech stack">
               {project.tags.map((tag) => (
@@ -137,7 +137,6 @@ function ProjectCard({ project, index, total, t, lang }) {
 }
 
 export default function Work() {
-  const { t, i18n } = useTranslation();
   const root = useRef(null);
   const track = useRef(null);
 
@@ -167,7 +166,7 @@ export default function Work() {
       });
       return () => mm.revert();
     },
-    { scope: root, dependencies: [i18n.language], revertOnUpdate: true }
+    { scope: root, revertOnUpdate: true }
   );
 
   return (
@@ -193,7 +192,7 @@ export default function Work() {
           className="shell flex flex-col gap-20 lg:w-max lg:max-w-none lg:flex-row lg:gap-16 lg:pr-[14vw]"
         >
           {PROJECTS.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} total={PROJECTS.length} t={t} lang={i18n.language} />
+            <ProjectCard key={p.id} project={p} index={i} total={PROJECTS.length} />
           ))}
         </div>
       </div>

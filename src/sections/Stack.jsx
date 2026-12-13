@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { FiPause, FiPlay } from "react-icons/fi";
 import { STACK } from "../data/site";
 import SectionMark from "../components/SectionMark";
@@ -42,7 +42,6 @@ function Row({ items, reverse, duration }) {
 }
 
 export default function Stack() {
-  const { t } = useTranslation();
   const groups = Object.keys(STACK);
   const [paused, setPaused] = useState(false);
   return (

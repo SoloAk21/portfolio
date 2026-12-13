@@ -53,7 +53,6 @@ export const STATS = [
   { id: "clients", value: 5, suffix: "+" },
 ];
 
-// Names stay in English in every language.
 export const STACK = {
   frontend: [
     { name: "React", icon: SiReact },
@@ -100,10 +99,7 @@ export const PROJECTS = [
     name: "BirrCart",
     year: 2026,
     hue: 160,
-    summary: {
-      en: "A Telegram bot and web admin for NFC business cards and graphic design orders. Customers get quotes in ETB and pay by CBE or Telebirr transfer, checked through Verify.ET.",
-      am: "ለNFC የቢዝነስ ካርዶችና ለግራፊክ ዲዛይን ትዕዛዞች የተሠራ የቴሌግራም ቦትና የድር አስተዳደር። ደንበኞች ዋጋ በብር ይቀበላሉ፤ በCBE ወይም በTelebirr ይከፍላሉ፤ ክፍያው በVerify.ET ይረጋገጣል።",
-    },
+    summary: "A Telegram bot and web admin for NFC business cards and graphic design orders. Customers get quotes in ETB and pay by CBE or Telebirr transfer, checked through Verify.ET.",
     tags: ["TypeScript", "Node.js", "Express", "grammY", "PostgreSQL"],
     links: { live: null, bot: "https://t.me/BirrCartBot", code: null },
     image: null, // TODO(Solomon): screenshot
@@ -113,10 +109,7 @@ export const PROJECTS = [
     name: "Mehal Coffee",
     year: 2026,
     hue: 55,
-    summary: {
-      en: "A bilingual Amharic and English menu that customers open from QR codes at the café, plus a private admin and a waiter app for service requests. All three install as web apps.",
-      am: "ደንበኞች በካፌው ውስጥ ካሉ QR ኮዶች የሚከፍቱት የአማርኛና የእንግሊዝኛ ዲጂታል ሜኑ፤ ከግል የአስተዳደር ገጽና ለአገልግሎት ጥያቄዎች ከሚውል የአስተናጋጆች መተግበሪያ ጋር። ሦስቱም እንደ መተግበሪያ ይጫናሉ።",
-    },
+    summary: "A bilingual Amharic and English menu that customers open from QR codes at the café, plus a private admin and a waiter app for service requests. All three install as web apps.",
     tags: ["React", "Vite", "Tailwind CSS", "Express", "PostgreSQL", "PWA"],
     links: { live: "https://mehalcoffee.com", bot: null, code: null },
     image: null, // TODO(Solomon): screenshot
@@ -126,10 +119,7 @@ export const PROJECTS = [
     name: "YT Printing & Advertising",
     year: 2026,
     hue: 25,
-    summary: {
-      en: "A motion-led website for a printing and advertising company in Addis Ababa, with pages for each service, a workshop tour and a contact page.",
-      am: "በአዲስ አበባ ለሚገኝ የሕትመትና የማስታወቂያ ድርጅት የተሠራ በእንቅስቃሴ የሚመራ ድረ-ገጽ፤ ለእያንዳንዱ አገልግሎት ገጽ፣ የወርክሾፕ ጉብኝትና የመገኛ ገጽ አለው።",
-    },
+    summary: "A motion-led website for a printing and advertising company in Addis Ababa, with pages for each service, a workshop tour and a contact page.",
     tags: ["Astro", "TypeScript", "GSAP"],
     links: { live: "https://ytprinting.soloak.dev", bot: null, code: null },
     image: null, // TODO(Solomon): screenshot
@@ -139,10 +129,7 @@ export const PROJECTS = [
     name: "AwtarProp",
     year: 2026,
     hue: 250,
-    summary: {
-      en: "A property and land marketplace for Ethiopia that runs as a Telegram Mini App and on the web, connecting owners, brokers, agencies, buyers and renters.",
-      am: "በቴሌግራም ሚኒ አፕና በድር የሚሠራ የኢትዮጵያ የቤትና የመሬት ገበያ፤ ባለቤቶችን፣ ደላሎችን፣ ኤጀንሲዎችን፣ ገዢዎችንና ተከራዮችን ያገናኛል።",
-    },
+    summary: "A property and land marketplace for Ethiopia that runs as a Telegram Mini App and on the web, connecting owners, brokers, agencies, buyers and renters.",
     tags: ["React", "Vite", "Tailwind CSS", "Express", "Prisma", "PostgreSQL", "Telegram Mini App"],
     links: { live: null, bot: null, code: "https://github.com/SoloAk21/awtarprop" },
     image: null, // TODO(Solomon): screenshot, live URL
@@ -152,10 +139,7 @@ export const PROJECTS = [
     name: "InfluencerHub",
     year: null,
     hue: 300,
-    summary: {
-      en: "A platform that connects companies with social media influencers in Ethiopia, with influencer search, real-time messaging, digital agreements and payments through Chapa.",
-      am: "ኩባንያዎችን በኢትዮጵያ ካሉ የማኅበራዊ ሚዲያ ኢንፍሉዌንሰሮች ጋር የሚያገናኝ መድረክ፤ ኢንፍሉዌንሰር ፍለጋ፣ የቀጥታ መልእክት፣ ዲጂታል ስምምነቶች እና በChapa የሚፈጸም ክፍያ አለው።",
-    },
+    summary: "A platform that connects companies with social media influencers in Ethiopia, with influencer search, real-time messaging, digital agreements and payments through Chapa.",
     tags: ["React", "Tailwind CSS", "Node.js", "Express", "Socket.io", "MongoDB", "Chapa"],
     links: { live: null, bot: null, code: "https://github.com/SoloAk21/InfluencerHub" },
     image: null, // TODO(Solomon): screenshot
@@ -165,10 +149,7 @@ export const PROJECTS = [
     name: "Financial Tracker",
     year: null, // TODO(Solomon)
     hue: 192,
-    summary: {
-      en: "A personal finance tracker where all of your data stays on your own device.",
-      am: "ሁሉም መረጃዎ በራስዎ መሣሪያ ላይ ብቻ የሚቀመጥበት የግል ፋይናንስ መከታተያ መተግበሪያ።",
-    },
+    summary: "A personal finance tracker where all of your data stays on your own device.",
     tags: [], // TODO(Solomon)
     links: { live: null, bot: null, code: null }, // TODO(Solomon)
     image: null, // TODO(Solomon)

@@ -1,33 +1,7 @@
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { useApp } from "../lib/app-context";
 
-export function LanguageToggle() {
-  const { t, i18n } = useTranslation();
-  const isAm = i18n.language === "am";
-  return (
-    <button
-      type="button"
-      onClick={() => i18n.changeLanguage(isAm ? "en" : "am")}
-      title={t("a11y.switchLang")}
-      className="relative grid h-10 grid-cols-2 items-center rounded-full border border-line px-1 text-sm font-semibold"
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ink transition-transform duration-500 ease-out-expo ${isAm ? "translate-x-full" : ""}`}
-      />
-      <span lang="en" className={`relative z-10 px-2.5 transition-colors duration-500 ${isAm ? "text-muted" : "text-bg"}`}>
-        EN
-      </span>
-      <span lang="am" className={`relative z-10 px-2.5 transition-colors duration-500 ${isAm ? "text-bg" : "text-muted"}`}>
-        አማ
-      </span>
-      <span className="sr-only">{t("a11y.switchLang")}</span>
-    </button>
-  );
-}
-
 export function ThemeToggle() {
-  const { t } = useTranslation();
   const { theme, toggleTheme } = useApp();
   const dark = theme === "dark";
   return (

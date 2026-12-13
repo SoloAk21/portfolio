@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { t } from "../content/copy";
 import { gsap, ScrollTrigger, useGSAP } from "../lib/gsap";
 import { useApp } from "../lib/app-context";
 import { NAV, SOCIALS } from "../data/site";
-import { LanguageToggle, ThemeToggle } from "../components/Toggles";
+import { ThemeToggle } from "../components/Toggles";
 
 export default function Header() {
-  const { t } = useTranslation();
   const { scrollTo, reduced, lenis } = useApp();
   const bar = useRef(null);
   const menu = useRef(null);
@@ -128,7 +127,6 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <LanguageToggle />
             <ThemeToggle />
             <button
               ref={menuButton}
